@@ -127,3 +127,47 @@ button{font-family:inherit;cursor:pointer;border:none}
 .goalBar{height:9px;background:#eee3cb;border-radius:99px;overflow:hidden;margin-top:5px}
 .goalBar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),#ffd98a)}
 @media (max-height:640px){#chaWala{font-size:40px}#kettle{font-size:34px}.customer .face{font-size:30px}.menuItem .ic{font-size:22px}}
+
+/* ===== v2 professional redesign ===== */
+[hidden]{display:none!important}
+#topbar{padding:6px 10px 2px;gap:6px}
+.brand{gap:7px;flex:1;overflow:hidden}
+.brand img{width:32px;height:32px;border-radius:9px;flex:none}
+.brand>div{min-width:0}
+.brand b{font-size:15px;overflow:hidden;text-overflow:ellipsis}
+.brand small{font-size:11px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stats{gap:4px;flex:none}
+.pill{padding:3px 8px;font-size:12px}
+#daybar{padding:4px 12px 6px}
+.dayinfo{font-size:12px}
+.progress{height:7px;margin:3px 0}
+#scene{min-height:0;background:linear-gradient(180deg,#8fd3f4 0%,#cdeffd 34%,#e8f7d9 54%,#c9a86a 55%,#9a7440 100%)}
+#sky{background:radial-gradient(circle at 85% 12%,#fff3b0 0 26px,transparent 27px),radial-gradient(ellipse 90px 22px at 18% 14%,rgba(255,255,255,.9) 60%,transparent),radial-gradient(ellipse 70px 18px at 62% 8%,rgba(255,255,255,.8) 60%,transparent)}
+#shop{bottom:31%;width:min(92%,430px)}
+#signboard{font-size:clamp(16px,4.6vw,22px);padding:3px 18px}
+#awning{height:20px}
+#counter{padding:6px 6px 2px;gap:10px}
+#kettle{font-size:36px}#chaWala{font-size:44px}#helper{font-size:34px}
+#customers{min-height:104px;bottom:4px;gap:6px}
+.customer{width:min(23vw,104px);padding:5px 4px 6px;border-radius:14px}
+.customer .face{font-size:32px}.customer .order{font-size:18px;min-height:23px}
+#startOverlay{background:rgba(7,31,23,.28);align-items:flex-end;padding:12px 12px 118px}
+.startCard{max-width:340px;padding:14px 16px;border-radius:20px}
+.startCard h1{font-size:19px;line-height:1.3}
+.startCard p{font-size:13.5px;margin:4px 0 10px;line-height:1.45}
+.bigBtn{font-size:17px;padding:12px 20px}
+.ghostBtn{padding:7px;font-size:14px}
+#menuWrap{padding:7px 8px 5px}
+#menu{gap:6px}
+.menuItem{border-radius:12px;padding:5px 1px 4px;min-height:62px}
+.menuItem .ic{font-size:23px}
+.menuItem .nm{font-size:11.5px}
+.menuItem .pr{font-size:10.5px}
+#bottomNav{position:relative;z-index:70;padding:5px 4px calc(5px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12)}
+#bottomNav button{font-size:12px;padding:4px 0 3px;color:#a9cbbc}
+#bottomNav button span{font-size:20px;line-height:1.2}
+#bottomNav button.active{background:rgba(245,166,35,.18);color:#ffd98a}
+#sheet{bottom:calc(58px + env(safe-area-inset-bottom));max-height:min(72dvh,640px);border-radius:22px;left:50%;width:min(544px,calc(100% - 16px))}
+#sheetBody{padding-bottom:16px}
+#sheetBackdrop{bottom:calc(58px + env(safe-area-inset-bottom))}
+@media (max-height:700px){#startOverlay{padding-bottom:104px}.customer .face{font-size:27px}#customers{min-height:92px}}

@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=1">
+<link rel="stylesheet" href="css/styles.css?v=2">
 </head>
 <body>
 <div id="app">
@@ -56,9 +56,7 @@
     <div id="darkOverlay" hidden><span>🕯️ লোডশেডিং!</span></div>
     <div id="startOverlay">
       <div class="startCard">
-        <div class="startLogo">🍵</div>
-        <h1>চা-ওয়ালা টাইকুন</h1>
-        <p>মামার টং থেকে প্রিমিয়াম ক্যাফে!<br>কাস্টমারের অর্ডার দেখে মেনুতে ট্যাপ করে সার্ভ করুন।<br>বাংলাদেশের ১০ অঞ্চলে আউটলেট খুলুন!</p>
+        <h1>🍵 মামার টং থেকে প্রিমিয়াম ক্যাফে!</h1><p>অর্ডার দেখে মেনুতে ট্যাপ করে সার্ভ করুন। ম্যাপ থেকে ১০ অঞ্চলে আউটলেট খুলুন।</p>
         <button id="startBtn" class="bigBtn">▶️ দিন শুরু করুন</button>
         <button id="howBtn" class="ghostBtn">কীভাবে খেলবেন?</button>
       </div>
@@ -72,11 +70,11 @@
 
   <!-- Bottom nav -->
   <nav id="bottomNav">
-    <button data-panel="map"><span>🗺️</span>আউটলেট</button>
+    <button data-panel="play" class="active"><span>🍵</span>খেলা</button>
+    <button data-panel="map"><span>🗺️</span>ম্যাপ</button>
     <button data-panel="upgrades"><span>⬆️</span>আপগ্রেড</button>
     <button data-panel="goals"><span>🎯</span>লক্ষ্য</button>
     <button data-panel="achievements"><span>🏆</span>অর্জন</button>
-    <button data-panel="prestige"><span>👑</span>প্রেস্টিজ</button>
   </nav>
 </div>
 
@@ -92,6 +90,6 @@
 <section id="modal" hidden><div id="modalBody"></div></section>
 
 <div id="toast" hidden></div>
-<script src="js/app.js?v=1"></script>
+<script src="js/app.js?v=2"></script>
 </body>
 </html>

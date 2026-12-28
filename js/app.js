@@ -303,9 +303,9 @@ function dailyGoals(){
 }
 
 /* ---------- Panels ---------- */
-function openSheet(title,html){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;
+function openSheet(title,html){if(!html||!html.trim())return;$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;
  $('#sheet').hidden=false;$('#sheetBackdrop').hidden=false;}
-function closeSheet(){$('#sheet').hidden=true;$('#sheetBackdrop').hidden=true;}
+function closeSheet(){$('#sheet').hidden=true;$('#sheetBackdrop').hidden=true;document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('active',x.dataset.panel==='play'));}
 $('#sheetClose').onclick=closeSheet;$('#sheetBackdrop').onclick=closeSheet;
 function showModal(html){$('#modalBody').innerHTML=html;$('#modal').hidden=false;$('#modalBackdrop').hidden=false;}
 function hideModal(){$('#modal').hidden=true;$('#modalBackdrop').hidden=true;}
@@ -396,7 +396,8 @@ function achievementsPanel(){
  openSheet('🏆 অর্জন',`<div class="card"><div class="grow">
   <b>মোট সার্ভ: ${BN(S.stats.served)} জন</b>
   <small>মোট আয় ৳${BN(Math.floor(S.stats.totalEarned))} • সেরা কম্বো 🔥×${BN(S.stats.bestCombo)} • সেরা দিন ৳${BN(S.stats.bestDay)}</small>
-  </div></div>`+cards);
+  </div></div>`+cards+'<button class="bigBtn" id="goPrestige">👑 প্রেস্টিজ</button>');
+ const gp=$('#goPrestige');if(gp)gp.onclick=prestigePanel;
 }
 function prestigePanel(){
  const can=S.day>=10;
@@ -418,7 +419,7 @@ function prestigePanel(){
    closeSheet();$('#startOverlay').style.display='flex';renderAll();toast('নতুন করে শুরু!');}};
 }
 const PANELS={map:mapPanel,upgrades:upgradesPanel,goals:goalsPanel,achievements:achievementsPanel,prestige:prestigePanel};
-document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>PANELS[b.dataset.panel]());
+document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.panel==='play'){closeSheet();return;}PANELS[b.dataset.panel]();});
 
 /* ---------- Start / help ---------- */
 $('#startBtn').onclick=startDay;
