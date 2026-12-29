@@ -10,7 +10,7 @@ Plain HTML/CSS/JS — no build step, no backend. Progress saves in `localStorage
 - Events: rain (more customers), rush hour, load-shedding, VIP customers, and police — tap "দোকান গুটাও!" in time or pay a fine.
 - **Bangladesh map:** buy outlets in 10 regions (ঢাকা → কক্সবাজার), play at any outlet,
   upgrade each outlet, and earn passive income from the ones you're not playing.
-- **Shop evolution:** 6 visual tiers — টং → উন্নত টং → চা ঘর → ক্যাফে → প্রিমিয়াম ক্যাফে → লাক্সারি লাউঞ্জ.
+- **Per-outlet shop evolution:** each outlet has its own level 1–6 and 3D view — রাস্তার টং → উন্নত টং → চা দোকান → চা হাউস → টি লাউঞ্জ → প্রিমিয়াম ক্যাফে. A newly bought outlet starts as a basic roadside tong; upgrading that outlet rebuilds its scene level by level.
 - Multi-level upgrades, daily goals, achievements, and prestige (+25% income per prestige).
 
 ## Run locally
