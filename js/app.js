@@ -767,7 +767,7 @@ function endDay(){
  S.fun.incomeHistory.push({day:finishedDay,earned:Math.floor(dayEarned),passive,
   total:Math.floor(dayEarned)+passive,served:servedToday,stars});
  S.fun.incomeHistory=S.fun.incomeHistory.slice(-14);
- S.day++;save();checkAchievements();renderAll();
+ S.day++;save();checkAchievements();renderAll();sendHeartbeat();
  showModal(`<div style="font-size:28px">${stars?'🎉':'🌙'}</div>
   <h2>দিন শেষ!</h2><div class="starsBig">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <div class="row"><span>আজকের আয়</span><b>৳${BN(Math.floor(dayEarned))}</b></div>
@@ -1307,5 +1307,51 @@ async function shareScoreCard(){
  toast('📸 কার্ড ডাউনলোড হলো — বন্ধুদের পাঠান!');
 }
 const shareBtnEl=$('#shareBtn');if(shareBtnEl)shareBtnEl.onclick=()=>shareScoreCard();
+/* ---------- Player stats heartbeat (admin dashboard) ----------
+   Anonymous: a random player id kept on this phone, latest progress
+   sent to the Mamar Tong Supabase project every 45s and at day end so
+   Iron can see how many people play. No account, no email. Failures
+   (offline, backend not set up yet) are silent and retried later. */
+const STATS_URL='https://ssjqzjlhmulbutryqtij.supabase.co/rest/v1/rpc/heartbeat_game';
+const STATS_KEY='sb_publishable_9tFVszHNkv9Ihi_tYotX-A_hkazxvY9';
+function statsPlayerId(){
+ let id=null;try{id=localStorage.getItem('cha-wala-player-id');}catch(e){}
+ if(!id){id='p-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
+  try{localStorage.setItem('cha-wala-player-id',id);}catch(e){}}
+ return id;
+}
+function statsPlayerName(){
+ try{
+  const q=new URLSearchParams(location.search);
+  const fromUrl=q.get('player')||q.get('name')||q.get('username');
+  if(fromUrl){localStorage.setItem('cha-wala-player-name',fromUrl.slice(0,40));return fromUrl.slice(0,40);}
+  const saved=localStorage.getItem('cha-wala-player-name')
+    ||localStorage.getItem('mamar-tong-username')||localStorage.getItem('mamarTongUsername');
+  if(saved)return String(saved).slice(0,40);
+ }catch(e){}
+ return 'Guest-'+statsPlayerId().slice(-4).toUpperCase();
+}
+let statsPending=false,statsSending=false;
+function sendHeartbeat(){
+ if(statsSending)return;
+ if(!navigator.onLine){statsPending=true;return;}
+ statsSending=true;
+ const body={p_game:'cha-wala-tycoon',p_player_id:statsPlayerId(),
+  p_player_name:statsPlayerName(),p_day:S.day,p_taka:Math.floor(S.taka),
+  p_outlets:Object.keys(S.outlets||{}).length,p_prestige:S.prestige,
+  p_served:S.stats.served};
+ fetch(STATS_URL,{method:'POST',keepalive:true,
+  headers:{'Content-Type':'application/json',apikey:STATS_KEY,
+   Authorization:'Bearer '+STATS_KEY},
+  body:JSON.stringify(body)})
+  .then(r=>{statsPending=!r.ok;})
+  .catch(()=>{statsPending=true;})
+  .finally(()=>{statsSending=false;});
+}
+sendHeartbeat();
+setInterval(()=>{if(!document.hidden||statsPending)sendHeartbeat();},45000);
+window.addEventListener('online',()=>{if(statsPending)sendHeartbeat();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sendHeartbeat();});
+
 renderAll();
 

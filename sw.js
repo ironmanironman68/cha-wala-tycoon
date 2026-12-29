@@ -1,14 +1,14 @@
-/* চা-ওয়ালা টাইকুন — offline service worker (v13) */
-const VERSION = 'v13';
+/* চা-ওয়ালা টাইকুন — offline service worker (v14) */
+const VERSION = 'v14';
 const SHELL_CACHE = 'cha-wala-shell-' + VERSION;
 const RUNTIME_CACHE = 'cha-wala-runtime-' + VERSION;
 const SHELL = [
   './',
   './index.html',
-  './css/styles.css?v=13',
-  './js/app.js?v=13',
-  './js/scene3d.js?v=13',
-  './js/pwa.js?v=13',
+  './css/styles.css?v=14',
+  './js/app.js?v=14',
+  './js/scene3d.js?v=14',
+  './js/pwa.js?v=14',
   './manifest.webmanifest',
   './assets/logo.svg',
   './assets/icon-192.png',
@@ -65,7 +65,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* Same-origin: cache-first (versioned ?v=13 URLs), fill cache on miss. */
+  /* Same-origin: cache-first (versioned ?v=14 URLs), fill cache on miss. */
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req, { ignoreSearch: false }).then((hit) => {
