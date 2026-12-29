@@ -357,3 +357,26 @@ body.is3d #scene .hint3d{display:block}
 .tierCard{align-items:stretch}
 .tierNext{display:flex;flex-direction:column;gap:6px;align-items:stretch}
 .tierNext .tierPreview{flex:none;width:76px}
+
+
+/* ===== v7 card layout fix + item stickers ===== */
+#sheetBody{padding:8px 10px 14px}
+.card{padding:10px;margin:7px 0;gap:9px;flex-wrap:wrap;align-items:flex-start}
+.card .grow{flex:1 1 140px;min-width:0;overflow-wrap:break-word}
+.card small{font-size:13px}
+.card>div[style]{flex:none;line-height:1}
+.card>.buyBtn{margin-left:auto;flex:none}
+.outletCard{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:8px}
+.cardTop{display:flex;gap:10px;align-items:flex-start;width:100%}
+.cardTop .grow{flex:1;min-width:0}
+.cardTop .tierPreview{flex:0 0 76px;height:64px}
+.cardTop .tierPreview.small{flex-basis:64px;height:58px}
+.cardActions{display:flex;gap:8px;width:100%;align-items:stretch}
+.cardActions .buyBtn{flex:1;padding:11px 8px;font-size:14.5px;white-space:normal;line-height:1.25}
+.cardActions.nextRow{align-items:center}
+.cardActions.nextRow .tierPreview{flex:0 0 64px;height:50px}
+.nextLbl{font-weight:800;color:#0b5c46;font-size:13px;white-space:nowrap}
+.itemIcon{width:1.18em;height:1.18em;vertical-align:-.22em;display:inline-block}
+.menuItem .ic .itemIcon{width:27px;height:27px;vertical-align:middle}
+.customer .order .itemIcon,.bubble3d .bOrder .itemIcon{width:21px;height:21px}
+@media (max-width:380px){.cardTop .tierPreview{flex-basis:64px;height:58px}.card b{font-size:15px}}

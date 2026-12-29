@@ -6,6 +6,14 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 
+
+/* Tea-glass sticker icons (SVG) — malai cha is a glass of milky tea with cream, not boba */
+const teaGlass=(fill,top,extra='')=>`<svg class="itemIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 5c-2 3 2 4 0 7M26 4c-2 3 2 4 0 7M34 5c-2 3 2 4 0 7" fill="none" stroke="#9db8ad" stroke-width="2.4" stroke-linecap="round"/><path d="M11 15h27l-3.2 24a3 3 0 0 1-3 2.6H17.2a3 3 0 0 1-3-2.6Z" fill="rgba(190,225,235,.45)" stroke="#7fa8b5" stroke-width="2"/><path d="M13.4 21h22.2l-2.2 17.4a2 2 0 0 1-2 1.7H17.6a2 2 0 0 1-2-1.7Z" fill="${fill}"/><ellipse cx="24.5" cy="20.5" rx="11.4" ry="3.2" fill="${top}"/>${extra}<ellipse cx="24.5" cy="44.6" rx="13" ry="2.2" fill="#c9d8d2"/></svg>`;
+const MALAI_ICON=teaGlass('#c97e35','#fff3d6','<path d="M15 20c1 5 4 5 5 1 1.4 6 5 6 6 .5 1.2 4.5 4.5 4 5.5-.5.8 3 3 2.6 3.4-.5" fill="#fff3d6"/><circle cx="20" cy="17.5" r="3.4" fill="#fff8e6"/><circle cx="26" cy="16.6" r="4" fill="#fff3d6"/><circle cx="31.5" cy="17.8" r="3" fill="#fff8e6"/>');
+const LEBU_ICON=teaGlass('#d98a2b','#f2b04d','<circle cx="36" cy="17" r="6" fill="#ffe066" stroke="#e8b90f" stroke-width="2"/><path d="M36 12v10M31.5 14.5l9 5M40.5 14.5l-9 5" stroke="#e8b90f" stroke-width="1.4"/><path d="M14 16c-3-4-1-7 3-7 0 4-1 6-3 7Z" fill="#2e9e5b"/>');
+const ADA_ICON=teaGlass('#b96a28','#e0a050','<path d="M35 34c5-1 7 3 4 6-2 2-6 1-7-2-3 1-6-2-4-5 1.6-2.4 5-1.6 7 1Z" fill="#e8cf9e" stroke="#c9a35e" stroke-width="1.6"/>');
+const COFFEE_ICON=`<svg class="itemIcon" viewBox="0 0 48 48" aria-hidden="true"><path d="M17 5c-2 3 2 4 0 7M26 4c-2 3 2 4 0 7" fill="none" stroke="#9db8ad" stroke-width="2.4" stroke-linecap="round"/><path d="M10 16h26v13a9 9 0 0 1-9 9h-8a9 9 0 0 1-9-9Z" fill="#fff" stroke="#8a6a4a" stroke-width="2"/><path d="M36 19h3a6 6 0 0 1 0 12h-3.6" fill="none" stroke="#8a6a4a" stroke-width="3"/><ellipse cx="23" cy="17.5" rx="11.5" ry="2.8" fill="#4a2410"/><ellipse cx="23" cy="44" rx="14" ry="2.4" fill="#d8c6ae"/><ellipse cx="20" cy="29" rx="3" ry="4.2" fill="#7a3b12" transform="rotate(-18 20 29)"/><path d="M18.6 25.6c2 2.4 1 4.6 2.8 6.8" fill="none" stroke="#f0dcc0" stroke-width="1.4"/></svg>`;
+
 /* ---------- Data ---------- */
 const MENU=[
  {id:'rong', name:'রং চা',   icon:'🍵', price:10, unlockDay:1},
@@ -13,11 +21,11 @@ const MENU=[
  {id:'biscuit',name:'বিস্কুট',icon:'🍪', price:10, unlockDay:1},
  {id:'singara',name:'সিঙ্গারা',icon:'🥟', price:15, unlockDay:2},
  {id:'bon',  name:'বনরুটি',  icon:'🍞', price:20, unlockDay:3},
- {id:'lebu', name:'লেবু চা', icon:'🍋', price:20, unlockDay:4},
- {id:'ada',  name:'আদা চা',  icon:'🫚', price:25, unlockDay:5},
- {id:'coffee',name:'কফি',    icon:'🥤', price:40, unlockDay:7},
+ {id:'lebu', name:'লেবু চা', icon:LEBU_ICON, price:20, unlockDay:4},
+ {id:'ada',  name:'আদা চা',  icon:ADA_ICON, price:25, unlockDay:5},
+ {id:'coffee',name:'কফি',    icon:COFFEE_ICON, price:40, unlockDay:7},
  {id:'cake', name:'কেক',     icon:'🍰', price:50, unlockDay:9},
- {id:'malai',name:'মালাই চা',icon:'🧋', price:60, unlockDay:12},
+ {id:'malai',name:'মালাই চা',icon:MALAI_ICON, price:60, unlockDay:12},
 ];
 const REGIONS=[
  {id:'dhaka',   name:'ঢাকা',       x:50.2,y:47.4,side:'l',cost:0,     mult:1,   desc:'রাজধানীর আড্ডা, কাস্টমার সবচেয়ে বেশি!'},
@@ -553,13 +561,13 @@ function mapPanel(){
   const owned=!!S.outlets[r.id],cur=S.currentOutlet===r.id,lv=outletLevel(r.id);
   const tier=owned?outletTier(r.id):0,next=TIERS[tier+1];
   const upCost=owned?outletUpgradeCost(r.id):0;
-  return `<div class="card">${tierPreviewHTML(tier,true)}
+  return `<div class="card outletCard"><div class="cardTop">${tierPreviewHTML(tier,true)}
    <div class="grow"><b>${r.name}</b> ${cur?'✅ এখন এখানে':''}<small>${r.desc}</small>
    ${owned?`<small>${TIERS[tier].icon} <b>${TIERS[tier].name}</b> • Lv.${BN(lv)}/${BN(MAX_OUTLET_LEVEL)} ${tierDotsHTML(tier)}</small>
    <small>${next?'পরের ধাপ: '+next.icon+' '+next.name+' — '+next.desc:'👑 সর্বোচ্চ ধাপ!'}</small>`
     :`<small>শুরু হবে ${TIERS[0].icon} <b>${TIERS[0].name}</b> হিসেবে — আপগ্রেডে ধাপে ধাপে বদলাবে</small>`}
-   <small>আয়ের গুণ ×${BN(r.mult)}${owned&&!cur?' • প্যাসিভ আয় চলছে':''}</small></div>
-   <div style="display:flex;flex-direction:column;gap:6px">
+   <small>আয়ের গুণ ×${BN(r.mult)}${owned&&!cur?' • প্যাসিভ আয় চলছে':''}</small></div></div>
+   <div class="cardActions">
    ${owned?`${cur?'':`<button class="buyBtn" data-play="${r.id}">▶️ খেলুন</button>`}
      ${next?`<button class="buyBtn alt" data-upoutlet="${r.id}" ${S.taka<upCost?'disabled':''}>⬆️ ${next.name} ৳${BN(upCost)}</button>`
        :'<button class="buyBtn alt" disabled>👑 MAX</button>'}`
@@ -603,14 +611,14 @@ function upgradesPanel(){
  }).join('');
  const upCost=outletUpgradeCost(S.currentOutlet);
  openSheet('⬆️ আপগ্রেড',`
-  <div class="card tierCard">${tierPreviewHTML(tier)}
+  <div class="card outletCard"><div class="cardTop">${tierPreviewHTML(tier)}
    <div class="grow"><b>${region().name} আউটলেট: ${TIERS[tier].icon} ${TIERS[tier].name}</b>
    <small>Lv.${BN(outletLevel())}/${BN(MAX_OUTLET_LEVEL)} ${tierDotsHTML(tier)} — ${TIERS[tier].desc}</small>
    ${next?`<small>পরের ধাপ: ${next.icon} <b>${next.name}</b> — ${next.desc}</small>`
      :'<small>👑 এই আউটলেট সর্বোচ্চ ধাপে!</small>'}
-   <small>প্রতিটা আউটলেটের নিজের ধাপ — নতুন আউটলেট ${TIERS[0].name} থেকে শুরু হয়।</small></div>
-   ${next?`<div class="tierNext">${tierPreviewHTML(tier+1,true)}
-     <button class="buyBtn" id="upCurrentOutlet" ${S.taka<upCost?'disabled':''}>⬆️ ৳${BN(upCost)}</button></div>`:''}
+   <small>প্রতিটা আউটলেটের নিজের ধাপ — নতুন আউটলেট ${TIERS[0].name} থেকে শুরু হয়।</small></div></div>
+   ${next?`<div class="cardActions nextRow"><span class="nextLbl">পরের ধাপ ➜</span>${tierPreviewHTML(tier+1,true)}
+     <button class="buyBtn" id="upCurrentOutlet" ${S.taka<upCost?'disabled':''}>⬆️ আপগ্রেড ৳${BN(upCost)}</button></div>`:''}
   </div>
   <p style="margin:4px 2px">💰 টাকা: <b>৳${BN(Math.floor(S.taka))}</b></p>${cards}`);
  const uco=$('#upCurrentOutlet');
