@@ -557,3 +557,12 @@ body.fever #comboLabel{animation:funPulse .5s ease infinite}
  .startCard{padding:9px 11px}
  .startCard p{display:none}
 }
+
+/* PWA install banner + offline pill (v12) */
+#offlinePill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:90;background:rgba(11,61,46,.95);color:#ffe9b0;font-weight:700;font-size:13px;padding:6px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.35);white-space:nowrap}
+#installBanner{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(72px + env(safe-area-inset-bottom));z-index:85;width:min(430px,94vw);display:flex;align-items:center;gap:10px;background:#0b3d2e;color:#fff6e5;border:1px solid rgba(245,166,35,.55);border-radius:16px;padding:10px 12px;box-shadow:0 14px 34px rgba(0,0,0,.45);font-size:13.5px;font-weight:600}
+#installBanner[hidden],#offlinePill[hidden]{display:none!important}
+#installBanner img{width:38px;height:38px;border-radius:9px;flex:none}
+#installBanner span{flex:1;line-height:1.35}
+#installBtn{flex:none;background:#f5a623;color:#231400;font-weight:800;font-size:14px;border:0;border-radius:999px;padding:9px 16px;min-height:40px}
+#installClose{flex:none;background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:50%;width:32px;height:32px;font-size:14px}

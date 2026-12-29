@@ -10,10 +10,15 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b3d2e">
 <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="চা-ওয়ালা">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=11">
+<link rel="stylesheet" href="css/styles.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -192,8 +197,16 @@
 <section id="modal" hidden><div id="modalBody"></div></section>
 
 <div id="toast" hidden></div>
+<div id="offlinePill" hidden role="status"></div>
+<div id="installBanner" hidden>
+  <img src="assets/icon-192.png" alt="">
+  <span id="installText">📲 অ্যাপ ইনস্টল করুন — অফলাইনেও খেলা যাবে!</span>
+  <button id="installBtn">ইনস্টল</button>
+  <button id="installClose" aria-label="বন্ধ">✕</button>
+</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.158.0/three.min.js" integrity="sha384-5UGTcMIxVUKFeJH0zOS3lqMAZNBG+fCXJbi3UglUq6ABO4MQJu6rxNa+MPP+qtwq" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="js/scene3d.js?v=11"></script>
-<script src="js/app.js?v=11"></script>
+<script src="js/scene3d.js?v=12"></script>
+<script src="js/app.js?v=12"></script>
+<script src="js/pwa.js?v=12"></script>
 </body>
 </html>
