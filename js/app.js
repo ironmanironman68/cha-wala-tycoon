@@ -481,6 +481,7 @@ function floater(text,x,y,color){
  $('#floaters').appendChild(f);setTimeout(()=>f.remove(),1150);
 }
 function renderAll(){renderHeader();renderScene();renderMenu();renderCustomers();}
+window.__chaSync3D=function(){renderScene();renderCustomers();}; /* late 3D load resync */
 
 /* ---------- v9 fun UI: fun bar, pour overlay, delivery card ---------- */
 (function buildFunUI(){
