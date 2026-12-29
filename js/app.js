@@ -715,7 +715,7 @@ function completeCustomer(c){
 function showDayChoice(){
  dayWeather=pick(['sunny','sunny','rainy','cold','hot']);
  const w=weatherDef();
- showModal(`<div style="font-size:40px">🌤️</div><h2>দিন ${BN(S.day)} — আজকের প্ল্যান?</h2>
+ showModal(`<div style="font-size:28px">🌤️</div><h2>দিন ${BN(S.day)} — আজকের প্ল্যান?</h2>
   <p class="choiceWeather"><b>${w.name}</b> — ${w.desc}</p>
   <p style="margin:4px 0 10px">📦 স্টক: ${INGREDIENTS.map(i=>i.icon+BN(S.fun.stock[i.id])).join(' ')}
    ${stockLow()?' <b style="color:#c0392b">⚠️ কম! বাজার থেকে কিনুন</b>':''}</p>
@@ -749,7 +749,7 @@ function endDay(){
  const passive=Math.round(passivePerSec()*DAY_LEN);
  if(passive>0){S.taka+=passive;S.stats.totalEarned+=passive;}
  S.day++;save();checkAchievements();renderAll();
- showModal(`<div style="font-size:44px">${stars?'🎉':'🌙'}</div>
+ showModal(`<div style="font-size:28px">${stars?'🎉':'🌙'}</div>
   <h2>দিন শেষ!</h2><div class="starsBig">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
   <div class="row"><span>আজকের আয়</span><b>৳${BN(Math.floor(dayEarned))}</b></div>
   <div class="row"><span>লক্ষ্য ছিল</span><b>৳${BN(target)}</b></div>
@@ -906,7 +906,7 @@ function tierDotsHTML(tier){
 function funPanel(){
  const market=INGREDIENTS.map(ing=>{
   const price=stockPrice(ing),pack=20,cost=price*pack,low=S.fun.stock[ing.id]<=5;
-  return `<div class="card"><div style="font-size:32px">${ing.icon}</div>
+  return `<div class="card"><div style="font-size:28px">${ing.icon}</div>
    <div class="grow"><b>${ing.name}: ${BN(S.fun.stock[ing.id])}</b>${low?' <span style="color:#c0392b">⚠️ কম!</span>':''}
    <small>আজকের বাজারদর ৳${BN(price)}/একক (প্রতিদিন বদলায়)</small></div>
    <button class="buyBtn" data-stock="${ing.id}" ${S.taka<cost?'disabled':''}>+${BN(pack)} • ৳${BN(cost)}</button></div>`;
@@ -914,7 +914,7 @@ function funPanel(){
  const emergency=S.fun.emergencyDay!==S.day&&stockLow();
  const recipeCards=RECIPES.map(r=>{
   const owned=!!S.fun.recipes[r.id],active=S.fun.activeRecipe===r.id;
-  return `<div class="card"><div style="font-size:32px">${r.icon}</div>
+  return `<div class="card"><div style="font-size:28px">${r.icon}</div>
    <div class="grow"><b>${r.name}</b> ${active?'✅ চালু':''}
    <small>${r.desc} • বিক্রি ৳${BN(r.price)}</small>
    <small>${owned?'রেসিপি: '+r.clue:'ইঙ্গিত: দুটি আইটেম মিলিয়ে বানান — '+r.clue.split(' + ').map(()=> '❓').join(' + ')}</small></div>
@@ -928,7 +928,7 @@ function funPanel(){
    <b>${r.name}</b> <span class="lvlDots">${'●'.repeat(lv)}${'○'.repeat(5-lv)}</span>
    <small>এসেছেন ${BN(visits)} বার • Lv.${BN(lv)} বোনাস +${BN(Math.round((.12+lv*.08)*100))}%</small></div></div>`;
  }).join('');
- openSheet('📦 বাজার, রেসিপি ও নিয়মিত কাস্টমার',`
+ openSheet('📦 বাজার ও রেসিপি',`
   <p style="margin:4px 2px">💰 টাকা: <b>৳${BN(Math.floor(S.taka))}</b> • চা বানাতে দুধ/চিনি/চা পাতা লাগে। স্টক শেষ হলে সেই আইটেম সার্ভ হবে না!</p>
   ${market}
   ${emergency?'<button class="bigBtn" id="emergencyBtn">🆘 বাকিতে স্টক নিন (প্রতিটা +১০, দিনে ১ বার)</button>':''}
@@ -1037,7 +1037,7 @@ function upgradesPanel(){
  const next=TIERS[tier+1];
  const cards=UPGRADES.map(u=>{
   const lv=curUp()[u.id],maxed=lv>=u.max,cost=maxed?0:upgradeCost(u);
-  return `<div class="card"><div style="font-size:32px">${u.icon}</div>
+  return `<div class="card"><div style="font-size:28px">${u.icon}</div>
    <div class="grow"><b>${u.name}</b> <span class="lvlDots">${'●'.repeat(lv)}${'○'.repeat(u.max-lv)}</span>
    <small>${u.desc}</small><small>লেভেল ${BN(lv)}/${BN(u.max)}</small></div>
    <button class="buyBtn" data-up="${u.id}" ${maxed||S.taka<cost?'disabled':''}>${maxed?'MAX':'⬆️ ৳'+BN(cost)}</button></div>`;
@@ -1067,14 +1067,14 @@ function goalsPanel(){
  const goals=dailyGoals();
  const cards=goals.map(g=>{
   const done=g.now>=g.target,claimed=S.goalsClaimed[S.day+':'+g.id];
-  return `<div class="card"><div style="font-size:30px">🎯</div>
+  return `<div class="card"><div style="font-size:28px">🎯</div>
    <div class="grow"><b>${g.name}</b><small>${BN(Math.min(g.now,g.target))} / ${BN(g.target)} • পুরস্কার ৳${BN(g.reward)}</small>
    <div class="goalBar"><i style="width:${clamp(g.now/g.target*100,0,100)}%"></i></div></div>
    <button class="buyBtn" data-goal="${g.id}" ${!done||claimed?'disabled':''}>${claimed?'নেওয়া হয়েছে':'নিন ৳'+BN(g.reward)}</button></div>`;
  }).join('');
  const mission=MISSIONS[S.fun.mission];
  const missionCard=mission?`<h3 class="funH">🗺️ মিশন চেইন ${BN(S.fun.mission+1)}/${BN(MISSIONS.length)}</h3>
-  <div class="card"><div style="font-size:30px">🗺️</div><div class="grow"><b>${mission.name}</b>
+  <div class="card"><div style="font-size:28px">🗺️</div><div class="grow"><b>${mission.name}</b>
   <small>${BN(Math.min(mission.now(),mission.target))} / ${BN(mission.target)} • পুরস্কার ৳${BN(mission.reward)}</small>
   <div class="goalBar"><i style="width:${clamp(mission.now()/mission.target*100,0,100)}%"></i></div></div>
   <button class="buyBtn alt" id="missionClaim" ${mission.now()<mission.target?'disabled':''}>নিন ৳${BN(mission.reward)}</button></div>`
@@ -1082,7 +1082,7 @@ function goalsPanel(){
  openSheet('🎯 আজকের লক্ষ্য (দিন '+BN(S.day)+')',missionCard+
   '<h3 class="funH">🎯 দৈনিক লক্ষ্য</h3>'+cards+
   '<p style="margin:6px 2px">প্রতিদিন নতুন লক্ষ্য আসে। মিশন শেষ হলে পরের মিশন খুলবে!</p>'+
-  '<button class="bigBtn" id="goalsFunBtn">📦 বাজার, রেসিপি ও নিয়মিত কাস্টমার</button>');
+  '<button class="bigBtn" id="goalsFunBtn">📦 বাজার ও রেসিপি</button>');
  const mc=$('#missionClaim');
  if(mc)mc.onclick=()=>{const m=MISSIONS[S.fun.mission];if(!m||m.now()<m.target)return;
   S.taka+=m.reward;S.fun.mission++;save();
@@ -1097,7 +1097,7 @@ function goalsPanel(){
 function achievementsPanel(){
  const cards=ACHIEVEMENTS.map(a=>{
   const got=!!S.achievements[a.id];
-  return `<div class="card" style="${got?'':'opacity:.55'}"><div style="font-size:32px">${got?a.icon:'🔒'}</div>
+  return `<div class="card" style="${got?'':'opacity:.55'}"><div style="font-size:28px">${got?a.icon:'🔒'}</div>
    <div class="grow"><b>${a.name}</b><small>পুরস্কার ৳${BN(a.reward)}${got?' • ✅ অর্জিত':''}</small></div></div>`;
  }).join('');
  openSheet('🏆 অর্জন',`<div class="card"><div class="grow">
@@ -1109,7 +1109,7 @@ function achievementsPanel(){
 function prestigePanel(){
  const can=S.day>=10;
  openSheet('👑 প্রেস্টিজ',`
-  <div class="card"><div style="font-size:36px">👑</div><div class="grow">
+  <div class="card"><div style="font-size:28px">👑</div><div class="grow">
    <b>প্রেস্টিজ লেভেল: ${BN(S.prestige)}</b>
    <small>প্রেস্টিজ করলে টাকা, দিন আর সব আউটলেটের আপগ্রেড রিসেট হবে, কিন্তু আউটলেটের ধাপ আর অর্জন থাকবে — আর সব আয়ে স্থায়ী +২৫% বোনাস পাবেন!</small>
    <small>${can?'✅ এখন প্রেস্টিজ করতে পারবেন':'🔒 দিন ১০-এ পৌঁছালে প্রেস্টিজ খুলবে (এখন দিন '+BN(S.day)+')'}</small></div></div>
@@ -1132,8 +1132,8 @@ document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{documen
 
 /* ---------- Start / help ---------- */
 $('#startBtn').onclick=showDayChoice;
-$('#howBtn').onclick=()=>showModal(`<div style="font-size:40px">🍵</div><h2>কীভাবে খেলবেন?</h2>
- <p style="text-align:left;line-height:1.7">
+$('#howBtn').onclick=()=>showModal(`<div style="font-size:28px">🍵</div><h2>কীভাবে খেলবেন?</h2>
+ <p style="text-align:left;line-height:1.55">
  ১️⃣ কাস্টমারের মাথার উপরে অর্ডার দেখুন।<br>
  ২️⃣ নিচের মেনু থেকে সেই আইটেমে ট্যাপ করুন।<br>
  ৩️⃣ ধৈর্যের বার শেষ হওয়ার আগেই সার্ভ করুন — দ্রুত হলে টিপস + কম্বো!<br>
