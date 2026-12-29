@@ -520,3 +520,40 @@ body.fever #comboLabel{animation:funPulse .5s ease infinite}
  .cardTop .tierPreview{flex-basis:60px;height:52px}
  .buyBtn{padding:8px 11px}
 }
+
+/* ===== v11 positioning: compact start card, fun-bar fit, overlay audit ===== */
+#startOverlay{align-items:flex-end;justify-content:center;padding:8px;background:linear-gradient(180deg,transparent 52%,rgba(7,31,23,.38));pointer-events:none}
+.startCard{pointer-events:auto;width:min(430px,100%);max-width:430px;padding:10px 12px 11px;border-radius:18px;text-align:left}
+.startCard h1{font-size:15.5px;line-height:1.3;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.startCard p{font-size:12px;line-height:1.4;margin:3px 0 8px;color:#43544b}
+#chaDayLine{display:flex;align-items:center;gap:6px;background:#fff3d6;border:1.5px dashed #e8a33c;color:#7a4a08;
+ font-size:12px;font-weight:800;border-radius:10px;padding:5px 9px;margin:0 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.startBtns{display:flex;gap:7px;align-items:stretch}
+.startBtns .bigBtn{flex:1;width:auto;min-height:42px;padding:9px 10px;font-size:15px;white-space:nowrap}
+.startBtns .ghostBtn{flex:none;min-height:42px;padding:8px 11px;background:#e9f4ec;border-radius:999px;color:#0b5c46}
+#funBar{flex-wrap:wrap;overflow:visible;gap:5px;padding:5px 7px}
+#funBar button{min-width:0;font-size:11.5px;padding:5px 9px;line-height:1.35}
+#funStockBtn{flex:none;overflow:hidden;text-overflow:ellipsis}
+#feverWrap{flex:1 1 62px;min-width:56px;gap:4px;font-size:12px}
+#funSpecialBtn{flex:1 1 116px;overflow:hidden;text-overflow:ellipsis}
+#funMarketBtn{flex:none}
+#eventBanner{top:6px;font-size:12.5px;padding:5px 11px;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#deliveryCard{top:38px;left:6px;max-width:min(78%,300px)}
+#policeBtn{top:38px;font-size:14px;padding:9px 16px;max-width:94%;white-space:nowrap}
+#fallback3d{top:38px;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+#toast{top:auto;bottom:calc(64px + env(safe-area-inset-bottom));z-index:85}
+#scene .hint3d{right:6px;bottom:6px;opacity:.85}
+.menuItem.chaDay{outline:3px solid #ffd23c;background:#fffbe8}
+.menuItem .chaDayTag{position:absolute;top:2px;left:4px;font-size:11px;line-height:1}
+@media (max-width:380px){
+ .startCard h1{font-size:14.5px}
+ .startBtns .bigBtn{font-size:14px}
+ .startBtns .ghostBtn{padding:8px 9px;font-size:12.5px}
+ #funBar button{font-size:11px;padding:5px 7px}
+ #funSpecialBtn{flex-basis:104px}
+}
+@media (max-height:700px){
+ #startOverlay{padding:6px}
+ .startCard{padding:9px 11px}
+ .startCard p{display:none}
+}

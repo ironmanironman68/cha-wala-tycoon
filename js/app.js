@@ -223,7 +223,10 @@ function stockPrice(ing){/* market price changes daily (deterministic per day) *
  const seed=Math.sin(S.day*127.1+ing.id.length*311.7)*10000,frac=seed-Math.floor(seed);
  return Math.max(2,Math.round(ing.base*(0.7+frac*0.9)));}
 function activeRecipe(){return RECIPES.find(r=>r.id===S.fun.activeRecipe)||null;}
-function itemPrice(item){return item.id==='special'&&activeRecipe()?activeRecipe().price:item.price;}
+function chaOfDay(){const pool=MENU.filter(m=>!m.special&&unlocked(m));
+ return pool.length?pool[(S.day*7+3)%pool.length]:MENU[0];}
+function itemPrice(item){const base=item.id==='special'&&activeRecipe()?activeRecipe().price:item.price;
+ return item.id===chaOfDay().id?base*1.5:base;}
 function canAffordStock(itemId){const need=ITEM_STOCK[itemId]||{};
  return Object.entries(need).every(([k,v])=>(S.fun.stock[k]||0)>=v);}
 function consumeStock(itemId){const need=ITEM_STOCK[itemId]||{};
@@ -271,6 +274,8 @@ function renderHeader(){
  $('#comboLabel').textContent=feverTime>0?'🔥🔥 ফিভার ×২! ('+BN(Math.ceil(feverTime))+')'
   :combo>=2?'🔥 কম্বো ×'+BN(combo):'';
  updateFunBar();
+ const cd=$('#chaDayLine');
+ if(cd){const m=chaOfDay();cd.innerHTML='🌟 আজকের স্পেশাল: <b>'+m.name+'</b> — দাম +৫০%, চাহিদাও বেশি!';}
  $('#earnProgress').style.width=clamp(dayEarned/dayTarget()*100,0,100)+'%';
  $('#dayProgress').style.transform='scaleX('+clamp(timeLeft/DAY_LEN,0,1)+')';
 }
@@ -294,7 +299,9 @@ function renderMenu(){
  $('#menu').innerHTML=MENU.filter(m=>!m.special).map(m=>{
   const un=unlocked(m),noStock=un&&!canAffordStock(m.id);
   const packNext=packing&&delivery&&delivery.seq[delivery.idx]===m.id;
-  return `<button class="menuItem ${un?'':'locked'} ${needed.has(m.id)?'needed':''} ${noStock?'noStock':''} ${packNext?'packNext':''}" data-item="${m.id}">
+  const isChaDay=un&&m.id===chaOfDay().id;
+  return `<button class="menuItem ${un?'':'locked'} ${needed.has(m.id)?'needed':''} ${noStock?'noStock':''} ${packNext?'packNext':''} ${isChaDay?'chaDay':''}" data-item="${m.id}">
+   ${isChaDay?'<span class="chaDayTag" title="আজকের স্পেশাল +৫০%">🌟</span>':''}
    ${un?(noStock?'<span class="lockTag">📦⚠️</span>':''):'<span class="lockTag">🔒</span>'}
    <span class="ic">${m.icon}</span><span class="nm">${m.name}</span>
    <span class="pr">${un?(noStock?'স্টক নেই!':'৳'+BN(Math.round(itemPrice(m)*priceMult()))):'আউটলেট Lv.'+BN(m.unlockLevel||1)}</span></button>`;
@@ -506,6 +513,9 @@ function updateFunBar(){
   sb.classList.toggle('needed',customers.some(c=>!c.leaving&&c.order.some(o=>o.id==='special'&&!o.done)));
   sb.classList.toggle('noStock',!canAffordStock('special'));
  }else sb.hidden=true;
+ /* recipe button shares the stock panel; hide it when the special
+    button is showing so the fun bar fits 360px on one row */
+ const mb=$('#funMarketBtn');if(mb)mb.hidden=!!rec;
 }
 function gainFever(amount){
  if(feverTime>0)return;
@@ -600,7 +610,7 @@ function resolvePour(){
 /* ---------- Gameplay ---------- */
 function pickOrderItem(avail){
  const weights=avail.map(m=>{
-  let w=1;
+  let w=m.id===chaOfDay().id?2.6:1; /* আজকের স্পেশাল: চাহিদা বেশি */
   if(dayWeather==='rainy'&&['rong','dudh','ada','lebu','malai'].includes(m.id))w=2.2;
   if(dayWeather==='cold'&&['ada','coffee'].includes(m.id))w=3;
   if(dayWeather==='hot'&&m.id==='lebu')w=3.2;
@@ -760,7 +770,9 @@ function endDay(){
    <button class="buyBtn alt" id="spinBtn">🎡 লাকি স্পিন (ফ্রি)</button>
    <small id="spinResult">৳৫০ থেকে ৳১,০০০ বা ফ্রি স্টক!</small></div>`:''}
   <button class="bigBtn" id="nextDayBtn">▶️ পরের দিন (দিন ${BN(S.day)})</button>
+  <button class="ghostBtn" id="shareDayBtn">📸 শেয়ার কার্ড</button>
   <button class="ghostBtn" id="restBtn">বিশ্রাম নিন</button>`);
+ const sdb=$('#shareDayBtn');if(sdb)sdb.onclick=()=>shareScoreCard();
  const spinBtn=$('#spinBtn');
  if(spinBtn)spinBtn.onclick=()=>{
   spinBtn.disabled=true;S.fun.lastSpinDay=finishedDay;save();
@@ -1144,6 +1156,49 @@ $('#howBtn').onclick=()=>showModal(`<div style="font-size:28px">🍵</div><h2>�
  ৮️⃣ 🔥 কম্বো আর পারফেক্ট সার্ভে <b>ফিভার মোড</b> — ১২ সেকেন্ড আয় ×২!<br>
  ৯️⃣ 📱 <b>ডেলিভারি:</b> ফোনের অর্ডার ক্রম অনুযায়ী প্যাক করুন।<br>
  🔟 📦 চায়ের <b>স্টক</b> (দুধ/চিনি/পাতা) খেয়াল রাখুন, 🧪 দুটি আইটেম মিলিয়ে <b>স্পেশাল রেসিপি</b> বানান, ⭐ নিয়মিত কাস্টমারদের লেভেল বাড়ান!<br>
- ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!</p>
+ ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!<br>🌟 <b>আজকের স্পেশাল</b> আইটেমে দাম +৫০%, আর 📸 <b>কার্ড</b> বোতামে নিজের স্কোরের ছবি শেয়ার করুন!</p>
  <button class="bigBtn" onclick="document.querySelector('#modal').hidden=true;document.querySelector('#modalBackdrop').hidden=true">বুঝেছি!</button>`);
+/* ---------- 📸 Share score card (canvas image) ---------- */
+async function shareScoreCard(){
+ const tier=tierOf(S),cv=document.createElement('canvas');cv.width=1080;cv.height=1350;
+ const c=cv.getContext('2d');
+ const g=c.createLinearGradient(0,0,0,1350);
+ g.addColorStop(0,'#0b3d2e');g.addColorStop(.55,'#116149');g.addColorStop(1,'#071f17');
+ c.fillStyle=g;c.fillRect(0,0,1080,1350);
+ c.strokeStyle='#f5a623';c.lineWidth=14;c.strokeRect(36,36,1008,1278);
+ c.textAlign='center';c.fillStyle='#ffe9b0';
+ c.font='800 92px "Baloo Da 2","Hind Siliguri",sans-serif';
+ c.fillText('🍵 চা-ওয়ালা টাইকুন',540,190);
+ c.font='700 54px "Hind Siliguri",sans-serif';c.fillStyle='#fff6e5';
+ c.fillText(TIERS[tier].icon+' '+region().name+' • '+TIERS[tier].name+' Lv.'+BN(outletLevel()),540,290);
+ c.font='600 44px "Hind Siliguri",sans-serif';c.fillStyle='#ffd98a';
+ c.fillText('মামার টং থেকে প্রিমিয়াম ক্যাফে!',540,365);
+ const rows=[['📅 দিন',BN(S.day)],['💰 টাকা','৳'+BN(Math.floor(S.taka))],
+  ['⭐ তারা',BN(S.stars)],['🏪 আউটলেট',BN(Object.keys(S.outlets).length)+' / ১০'],
+  ['🍵 মোট সার্ভ',BN(S.stats.served)+' জন'],['🔥 সেরা কম্বো','×'+BN(S.stats.bestCombo)],
+  ['🌟 আজকের স্পেশাল',chaOfDay().name]];
+ c.font='600 52px "Hind Siliguri",sans-serif';
+ rows.forEach((r,i)=>{const y=520+i*104;
+  c.fillStyle='rgba(255,255,255,.10)';
+  c.beginPath();if(c.roundRect)c.roundRect(120,y-64,840,88,24);else c.rect(120,y-64,840,88);c.fill();
+  c.fillStyle='#cfe8dc';c.textAlign='left';c.fillText(r[0],170,y);
+  c.fillStyle='#fff';c.textAlign='right';c.fillText(r[1],910,y);c.textAlign='center';});
+ c.fillStyle='#ffe9b0';c.font='800 46px "Hind Siliguri",sans-serif';
+ c.fillText('cha-wala-tycoon.vercel.app',540,1280);
+ const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+ if(!blob){toast('📸 কার্ড বানানো গেল না');return;}
+ const file=new File([blob],'cha-wala-tycoon.png',{type:'image/png'});
+ try{
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'চা-ওয়ালা টাইকুন',
+    text:'আমার চা সাম্রাজ্য! 🍵 দিন '+BN(S.day)+' • '+TIERS[tier].name});
+   toast('📸 শেয়ার হয়ে গেছে!');return;}
+ }catch(e){if(e&&e.name==='AbortError')return;}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='cha-wala-tycoon.png';a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+ toast('📸 কার্ড ডাউনলোড হলো — বন্ধুদের পাঠান!');
+}
+const shareBtnEl=$('#shareBtn');if(shareBtnEl)shareBtnEl.onclick=()=>shareScoreCard();
 renderAll();
+

@@ -32,8 +32,8 @@ wrap.appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0x8fd3f4);
 scene.fog=new THREE.Fog(0x8fd3f4,20,46);
-const camera=new THREE.PerspectiveCamera(46,1,.1,120);
-let camYaw=0,camPitch=.32,camDist=13.5,targetYaw=0,targetPitch=.32;
+const camera=new THREE.PerspectiveCamera(50,1,.1,120);
+let camYaw=0,camPitch=.19,camDist=12,targetYaw=0,targetPitch=.19;
 const hemi=new THREE.HemisphereLight(0xcfe8ff,0x8a6a3a,.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff0d0,1.65);
 sun.position.set(7,11,8);sun.castShadow=true;
@@ -839,7 +839,7 @@ renderer.domElement.addEventListener('pointerdown',e=>{dragging=true;lastPX=e.cl
 window.addEventListener('pointermove',e=>{
   if(!dragging)return;
   targetYaw=Math.max(-.55,Math.min(.55,targetYaw-(e.clientX-lastPX)*.004));
-  targetPitch=Math.max(.16,Math.min(.55,targetPitch+(e.clientY-lastPY)*.0025));
+  targetPitch=Math.max(.10,Math.min(.42,targetPitch+(e.clientY-lastPY)*.0025));
   lastPX=e.clientX;lastPY=e.clientY;
 });
 window.addEventListener('pointerup',()=>dragging=false);
@@ -850,7 +850,7 @@ function resize(){
   renderer.setSize(w,h,false);
   renderer.domElement.style.width='100%';renderer.domElement.style.height='100%';
   camera.aspect=w/h;
-  camDist=camera.aspect<.75?16.5:camera.aspect<1.1?14.5:12.5;
+  camDist=camera.aspect<.75?14.2:camera.aspect<1.1?12.4:11.2;
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize);resize();
@@ -869,8 +869,8 @@ function animate(){
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
   camYaw+=(targetYaw-camYaw)*.06;camPitch+=(targetPitch-camPitch)*.06;
   if(!dragging)targetYaw*=.995;
-  camera.position.set(Math.sin(camYaw)*camDist,Math.sin(camPitch)*camDist+1.2,Math.cos(camYaw)*camDist*.92);
-  camera.lookAt(0,1.75,-.4);
+  camera.position.set(Math.sin(camYaw)*camDist,Math.sin(camPitch)*camDist+1.05,Math.cos(camYaw)*camDist*.94);
+  camera.lookAt(0,2.25,-.6);
   clouds.forEach((c,i)=>{c.position.x+=dt*(.14+i*.03);if(c.position.x>14)c.position.x=-14;});
   if(flame)flame.scale.set(1+Math.sin(t*22)*.18,1+Math.sin(t*27)*.3,1);
   bulbs.forEach((b,i)=>{const s=1+Math.sin(t*3+i*1.3)*.15;b.scale.setScalar(s);});
