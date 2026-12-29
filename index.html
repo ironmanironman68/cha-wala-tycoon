@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=2">
+<link rel="stylesheet" href="css/styles.css?v=3">
 </head>
 <body>
 <div id="app">
@@ -36,17 +36,32 @@
 
   <!-- Scene -->
   <main id="scene" data-tier="0">
-    <div id="sky"></div>
+    <div id="sky"><i class="sun"></i><i class="cloud c1"></i><i class="cloud c2"></i><i class="cloud c3"></i><i class="bird b1">⌒</i><i class="bird b2">⌒</i></div>
+    <div id="backdrop" aria-hidden="true">
+      <i class="bldg g1"></i><i class="bldg g2"></i><i class="bldg g3"></i><i class="bldg g4"></i><i class="bldg g5"></i>
+      <i class="tree t1"></i><i class="tree t2"></i><i class="tree t3"></i>
+      <i class="pole"></i>
+    </div>
+    <div id="ground" aria-hidden="true"><i class="puddle"></i><i class="grass gr1"></i><i class="grass gr2"></i></div>
     <div id="eventBanner" hidden></div>
     <div id="shop">
       <div id="signboard">মামার টং 🍵</div>
-      <div id="awning"></div>
-      <div id="lights"></div>
-      <div id="counter">
-        <div id="kettle">🫖<i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i></div>
-        <div id="chaWala">🧔🏽</div>
-        <div id="helper" hidden>🧒🏽</div>
-        <div id="decor"></div>
+      <div id="awning"><i class="scallop"></i></div>
+      <div id="interior">
+        <i class="post pL"></i><i class="post pR"></i>
+        <div id="shelf"><span>🫙</span><span>🍶</span><span>☕</span><span>🫙</span><span>🍪</span><span>☕</span></div>
+        <div id="lights"></div>
+        <div id="backWall"><span class="poster">চা<br>১০৳</span><span class="clock">🕐</span><span class="poster p2">সিঙ্গারা<br>১৫৳</span></div>
+        <div id="people">
+          <div id="helper" hidden><span class="head">🧒🏽</span><span class="torso helperTorso"></span></div>
+          <div id="chaWala"><span class="head">🧔🏽</span><span class="torso"></span><span class="gamcha"></span></div>
+          <div id="decor"></div>
+        </div>
+        <div id="counter">
+          <div id="kettle">🫖<i class="steam s1"></i><i class="steam s2"></i><i class="steam s3"></i></div>
+          <div id="counterItems"><span>🍵</span><span>🫙</span><span>🥟</span><span>🍪</span><span>☕</span></div>
+          <div id="stove"><i class="flame"></i></div>
+        </div>
       </div>
       <div id="tables"></div>
     </div>
@@ -90,6 +105,6 @@
 <section id="modal" hidden><div id="modalBody"></div></section>
 
 <div id="toast" hidden></div>
-<script src="js/app.js?v=2"></script>
+<script src="js/app.js?v=3"></script>
 </body>
 </html>

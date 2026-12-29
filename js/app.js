@@ -20,16 +20,16 @@ const MENU=[
  {id:'malai',name:'মালাই চা',icon:'🧋', price:60, unlockDay:12},
 ];
 const REGIONS=[
- {id:'dhaka',   name:'ঢাকা',       x:47,y:52,cost:0,     mult:1,   desc:'রাজধানীর আড্ডা, কাস্টমার সবচেয়ে বেশি!'},
- {id:'mymensingh',name:'ময়মনসিংহ',x:46,y:30,cost:2500,  mult:1.15,desc:'ব্রহ্মপুত্রের পাড়ে চায়ের আড্ডা।'},
- {id:'sylhet',  name:'সিলেট',      x:76,y:26,cost:4000,  mult:1.3, desc:'চা বাগানের দেশ — মালাই চার চাহিদা তুঙ্গে!'},
- {id:'rajshahi',name:'রাজশাহী',    x:22,y:36,cost:3500,  mult:1.2, desc:'আমের শহরে সকালের চা।'},
- {id:'rangpur', name:'রংপুর',      x:30,y:14,cost:3000,  mult:1.1, desc:'উত্তরের ঠান্ডায় গরম চা জমে ওঠে।'},
- {id:'khulna',  name:'খুলনা',      x:34,y:72,cost:4500,  mult:1.35,desc:'সুন্দরবনের গেটওয়ে, পর্যটক ভিড়।'},
- {id:'barishal',name:'বরিশাল',     x:52,y:76,cost:4000,  mult:1.3, desc:'নদীর পাড়ে বিকেলের আড্ডা।'},
- {id:'cumilla', name:'কুমিল্লা',   x:62,y:56,cost:5000,  mult:1.45,desc:'রসমালাইয়ের শহরে চা-ও জমজমাট।'},
- {id:'chattogram',name:'চট্টগ্রাম',x:74,y:72,cost:8000,  mult:1.7, desc:'বন্দর শহর, রাতভর কাস্টমার!'},
- {id:'coxsbazar',name:"কক্সবাজার", x:80,y:92,cost:15000, mult:2.2, desc:'সমুদ্র সৈকতে প্রিমিয়াম ক্যাফে!'},
+ {id:'dhaka',   name:'ঢাকা',       x:50.2,y:47.4,side:'l',cost:0,     mult:1,   desc:'রাজধানীর আড্ডা, কাস্টমার সবচেয়ে বেশি!'},
+ {id:'mymensingh',name:'ময়মনসিংহ',x:50,y:32,side:'l',cost:2500,  mult:1.15,desc:'ব্রহ্মপুত্রের পাড়ে চায়ের আড্ডা।'},
+ {id:'sylhet',  name:'সিলেট',      x:80.6,y:29.5,side:'l',cost:4000,  mult:1.3, desc:'চা বাগানের দেশ — মালাই চার চাহিদা তুঙ্গে!'},
+ {id:'rajshahi',name:'রাজশাহী',    x:12.5,y:38.2,side:'r',cost:3500,  mult:1.2, desc:'আমের শহরে সকালের চা।'},
+ {id:'rangpur', name:'রংপুর',      x:26,y:15.6,side:'r',cost:3000,  mult:1.1, desc:'উত্তরের ঠান্ডায় গরম চা জমে ওঠে।'},
+ {id:'khulna',  name:'খুলনা',      x:32.7,y:63.6,side:'l',cost:4500,  mult:1.35,desc:'সুন্দরবনের গেটওয়ে, পর্যটক ভিড়।'},
+ {id:'barishal',name:'বরিশাল',     x:49.2,y:65.6,side:'r',cost:4000,  mult:1.3, desc:'নদীর পাড়ে বিকেলের আড্ডা।'},
+ {id:'cumilla', name:'কুমিল্লা',   x:66.3,y:53.1,side:'r',cost:5000,  mult:1.45,desc:'রসমালাইয়ের শহরে চা-ও জমজমাট।'},
+ {id:'chattogram',name:'চট্টগ্রাম',x:78.8,y:71.1,side:'l',cost:8000,  mult:1.7, desc:'বন্দর শহর, রাতভর কাস্টমার!'},
+ {id:'coxsbazar',name:"কক্সবাজার", x:83.3,y:86.1,side:'l',cost:15000, mult:2.2, desc:'সমুদ্র সৈকতে প্রিমিয়াম ক্যাফে!'},
 ];
 const UPGRADES=[
  {id:'seat',  name:'বাড়তি বেঞ্চ', icon:'🪑', max:6,  base:300,  desc:'একসাথে বেশি কাস্টমার বসতে পারবে।'},
@@ -130,7 +130,7 @@ function renderScene(){
  $('#signboard').textContent=TIERS[tier].sign;
  $('#decor').textContent=TIERS[tier].decor;
  $('#tables').textContent=TIERS[tier].tables;
- $('#lights').textContent=tier>=2?'✦ ✦ ✦ ✦ ✦':'';
+ $('#lights').textContent=tier>=1?'● ● ● ● ● ● ●':'· · · · · · ·';
  $('#helper').hidden=S.upgrades.helper<1;
  scene.classList.toggle('raining',activeEvent==='rain');
  $('#darkOverlay').hidden=activeEvent!=='loadshedding';
@@ -152,7 +152,7 @@ function renderCustomers(){
  $('#customers').innerHTML=customers.map(c=>{
   const pct=clamp(c.patience/c.maxPatience*100,0,100);
   return `<div class="customer ${c.vip?'vip':''}" data-id="${c.id}">
-   <div class="face">${c.face}</div>
+   <div class="face">${c.face}</div><div class="body"></div>
    <div class="order">${c.order.map(o=>`<span class="${o.done?'done':''}">${MENU.find(m=>m.id===o.id).icon}</span>`).join('')}</div>
    <div class="patience ${pct<30?'low':''}"><i style="width:${pct}%"></i></div></div>`;
  }).join('');
@@ -313,8 +313,8 @@ function hideModal(){$('#modal').hidden=true;$('#modalBackdrop').hidden=true;}
 function mapPanel(){
  const pins=REGIONS.map(r=>{
   const owned=!!S.outlets[r.id],cur=S.currentOutlet===r.id;
-  return `<button class="pin ${owned?'owned':''} ${cur?'current':''}" data-region="${r.id}" style="left:${r.x}%;top:${r.y}%">
-   <span class="dot">${owned?'🏪':'📍'}</span><span class="lbl">${r.name}${owned?' Lv.'+BN(S.outlets[r.id].level):''}</span></button>`;
+  return `<button class="pin ${owned?'owned':'locked'} ${cur?'current':''}" data-region="${r.id}" style="left:${r.x}%;top:${r.y}%">
+   <span class="dot">${owned?'🏪':'📍'}</span><span class="lbl ${r.side||'r'}">${r.name}${owned?' Lv.'+BN(S.outlets[r.id].level):''}</span></button>`;
  }).join('');
  const cards=REGIONS.map(r=>{
   const owned=!!S.outlets[r.id],cur=S.currentOutlet===r.id,lv=outletLevel(r.id);
@@ -329,9 +329,13 @@ function mapPanel(){
    </div></div>`;
  }).join('');
  openSheet('🗺️ বাংলাদেশের আউটলেট',`
-  <div id="bdMap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">
-   <path d="M28,4 L52,2 L66,10 L78,8 L84,20 L80,34 L88,48 L84,66 L90,84 L82,98 L70,90 L58,94 L46,86 L34,90 L24,78 L14,70 L18,54 L10,40 L16,24 L22,12 Z"
-    fill="#a8dcb8" stroke="#0e7a5f" stroke-width="1.2"/></svg>${pins}</div>
+  <div id="bdMap"><svg viewBox="0 0 200 240" preserveAspectRatio="xMidYMid meet">
+   <defs><linearGradient id="bdLand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7e6b0"/><stop offset="1" stop-color="#7cc98a"/></linearGradient></defs>
+   <path d="M14.6,5.9 L37.5,9.8 L62.5,17.7 L79.2,13.8 L83.3,29.5 L97.9,33.4 L120.8,43.3 L125,53.1 L150,59 L166.7,61 L179.2,70.8 L181.2,94.4 L175,110.2 L181.2,129.8 L191.7,149.5 L193.8,177 L181.2,200.7 L179.2,224.3 L168.7,234.1 L162.5,208.5 L154.2,188.9 L143.8,175.1 L129.2,173.1 L120.8,163.3 L104.2,171.1 L91.7,179 L79.2,183 L58.3,186.9 L43.7,184.9 L39.6,169.2 L35.4,149.5 L16.7,141.6 L10.4,122 L14.6,102.3 L8.3,82.6 L6.3,63 L14.6,43.3 L4.2,27.5 Z" fill="url(#bdLand)" stroke="#0e7a5f" stroke-width="2" stroke-linejoin="round"/>
+   <path d="M96,44 C92,80 98,105 104,132 C108,152 106,168 100,182" fill="none" stroke="#5db9e8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+   <path d="M150,62 C138,86 126,104 112,124 C104,136 102,152 100,182" fill="none" stroke="#5db9e8" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
+   <path d="M62,20 C70,48 84,74 96,96 C100,106 102,120 104,132" fill="none" stroke="#5db9e8" stroke-width="2.2" stroke-linecap="round" opacity=".6"/>
+   </svg><span class="seaLbl">বঙ্গোপসাগর 🌊</span>${pins}</div>
   <p style="margin:4px 2px">💰 আপনার টাকা: <b>৳${BN(Math.floor(S.taka))}</b> • অন্য আউটলেট থেকে প্যাসিভ আয়: <b>৳${BN(Math.round(passivePerSec()*60))}/মিনিট</b></p>
   ${cards}`);
  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
