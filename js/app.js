@@ -155,7 +155,7 @@ function defaultSave(){return{
  achievements:{}, goalDay:0, goalsClaimed:{},
  stats:{served:0,totalEarned:0,bestCombo:0,bestDay:0,daysPlayed:0},
  fun:{stock:{milk:30,sugar:30,leaf:30},recipes:{},activeRecipe:null,regulars:{},
-  mission:0,perfect:0,deliveries:0,feverCount:0,lastSpinDay:0,emergencyDay:0,seen:{}},
+  mission:0,perfect:0,deliveries:0,feverCount:0,lastSpinDay:0,emergencyDay:0,seen:{},incomeHistory:[]},
 };}
 function defaultFun(){return defaultSave().fun;}
 let S;
@@ -195,6 +195,12 @@ INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(Math.round(S.fun.stock[i.id])||0,
 S.fun.recipes=S.fun.recipes||{};S.fun.regulars=S.fun.regulars||{};S.fun.seen=S.fun.seen||{};
 ['mission','perfect','deliveries','feverCount','lastSpinDay','emergencyDay'].forEach(k=>S.fun[k]=Math.max(0,Math.round(S.fun[k])||0));
 if(S.fun.activeRecipe&&!S.fun.recipes[S.fun.activeRecipe])S.fun.activeRecipe=null;
+/* v13 dashboard: daily income history (additive, old saves start empty) */
+S.fun.incomeHistory=Array.isArray(S.fun.incomeHistory)?S.fun.incomeHistory
+ .filter(h=>h&&isFinite(h.day)&&isFinite(h.total)).slice(-14)
+ .map(h=>({day:Math.max(1,Math.round(h.day)),earned:Math.max(0,Math.round(h.earned)||0),
+  passive:Math.max(0,Math.round(h.passive)||0),total:Math.max(0,Math.round(h.total)||0),
+  served:Math.max(0,Math.round(h.served)||0),stars:clamp(Math.round(h.stars)||0,0,3)})):[];
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- Derived ---------- */
@@ -758,6 +764,9 @@ function endDay(){
  S.stars+=stars;
  const passive=Math.round(passivePerSec()*DAY_LEN);
  if(passive>0){S.taka+=passive;S.stats.totalEarned+=passive;}
+ S.fun.incomeHistory.push({day:finishedDay,earned:Math.floor(dayEarned),passive,
+  total:Math.floor(dayEarned)+passive,served:servedToday,stars});
+ S.fun.incomeHistory=S.fun.incomeHistory.slice(-14);
  S.day++;save();checkAchievements();renderAll();
  showModal(`<div style="font-size:28px">${stars?'🎉':'🌙'}</div>
   <h2>দিন শেষ!</h2><div class="starsBig">${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}</div>
@@ -1130,7 +1139,7 @@ function prestigePanel(){
  const pb=$('#prestigeBtn');
  if(pb&&can)pb.onclick=()=>{
   S.prestige++;S.taka=100;S.day=1;Object.values(S.outlets).forEach(o=>o.upgrades=baseUpgrades());
-  S.fun.stock={milk:30,sugar:30,leaf:30};
+  S.fun.stock={milk:30,sugar:30,leaf:30};S.fun.incomeHistory=[];
   customers=[];playing=false;delivery=null;packing=false;feverTime=0;feverMeter=0;renderDelivery();
   save();closeSheet();
   $('#startOverlay').style.display='flex';
@@ -1139,7 +1148,105 @@ function prestigePanel(){
   if(confirm('সব ডেটা মুছে যাবে। নিশ্চিত?')){S=defaultSave();save();customers=[];playing=false;
    closeSheet();$('#startOverlay').style.display='flex';renderAll();toast('নতুন করে শুরু!');}};
 }
-const PANELS={map:mapPanel,upgrades:upgradesPanel,goals:goalsPanel,achievements:achievementsPanel,prestige:prestigePanel};
+
+/* ---------- 📊 Dashboard: empire overview ---------- */
+function dashboardPanel(){
+ const owned=REGIONS.filter(r=>S.outlets[r.id]);
+ const passiveMin=Math.round(passivePerSec()*60);
+ const outletScore=id=>outletLevel(id)*1000+outletPassivePerSec(id)*60
+  +Object.values(outletUpgrades(id)).reduce((a,b)=>a+b,0)*10;
+ const best=owned.slice().sort((a,b)=>outletScore(b.id)-outletScore(a.id))[0];
+ const stat=(icon,label,val,sub)=>`<div class="dashStat"><span>${icon}</span><small>${label}</small>
+  <b>${val}</b>${sub?`<em>${sub}</em>`:''}</div>`;
+ const outletCards=owned.map(r=>{
+  const lv=outletLevel(r.id),tier=outletTier(r.id),u=outletUpgrades(r.id);
+  const upTotal=Object.values(u).reduce((a,b)=>a+b,0);
+  const upMax=UPGRADES.reduce((a,x)=>a+x.max,0);
+  const menu=MENU.filter(m=>!m.special&&unlocked(m,r.id));
+  const pMin=Math.round(outletPassivePerSec(r.id)*60*(1+S.prestige*.25));
+  return `<div class="dashOutlet${r.id===S.currentOutlet?' current':''}">
+   <div class="dashOutletHead">${tierPreviewHTML(tier,true)}
+    <div class="grow"><b>${r.name}</b>${r.id===best.id?' 👑':''}${r.id===S.currentOutlet?' <span class="dashHere">এখন এখানে</span>':''}
+    <small>${TIERS[tier].icon} ${TIERS[tier].name} • Lv.${BN(lv)}/${BN(MAX_OUTLET_LEVEL)} ${tierDotsHTML(tier)}</small>
+    <small>💸 প্যাসিভ ৳${BN(pMin)}/মিনিট${r.id===S.currentOutlet?' (খেলার সময় বাদে)':''}</small></div></div>
+   <div class="dashUp">${UPGRADES.map(x=>`<span title="${x.name}">${x.icon}${BN(u[x.id])}</span>`).join('')}
+    <b>মোট ${BN(upTotal)}/${BN(upMax)}</b></div>
+   <div class="goalBar"><i style="width:${clamp(upTotal/upMax*100,0,100)}%"></i></div>
+   <small class="dashMenu">🍵 মেনু ${BN(menu.length)}/${BN(MENU.filter(m=>!m.special).length)}: ${menu.map(m=>m.name).join(', ')}</small>
+  </div>`;}).join('');
+ const hist=S.fun.incomeHistory.slice(-7);
+ const maxHist=Math.max(1,...hist.map(h=>h.total));
+ const chart=hist.length?`<div class="dashChart">${hist.map(h=>`
+   <div class="dashBar" title="দিন ${BN(h.day)}: ৳${BN(h.total)}">
+    <small>৳${BN(h.total)}</small>
+    <div class="dashBarTrack"><i style="height:${clamp(h.total/maxHist*100,4,100)}%"></i></div>
+    <span>দিন ${BN(h.day)}</span></div>`).join('')}</div>
+  <small class="dashNote">সর্বশেষ ${BN(hist.length)} দিনের মোট আয় (খেলা + প্যাসিভ) • সেরা দিন ৳${BN(S.stats.bestDay)}</small>`
+  :'<p class="dashEmpty">📈 এখনো আয়ের হিসাব নেই — একটা দিন শেষ করলেই এখানে চার্ট দেখা যাবে।</p>';
+ const stockCards=INGREDIENTS.map(ing=>{
+  const n=S.fun.stock[ing.id],low=n<=5;
+  return `<div class="dashStock${low?' low':''}"><span>${ing.icon}</span><b>${BN(n)}</b>
+   <small>${ing.name}${low?' ⚠️ কম':''}</small>
+   <div class="goalBar"><i style="width:${clamp(n/60*100,0,100)}%"></i></div></div>`;}).join('');
+ const recipeChips=RECIPES.map(r=>{
+  const got=!!S.fun.recipes[r.id],active=S.fun.activeRecipe===r.id;
+  return `<span class="dashChip${got?' got':''}${active?' active':''}">${got?r.icon:'🔒'} ${r.name}${active?' ✅':''}</span>`;}).join('');
+ const regularRows=REGULARS.map(r=>{
+  const visits=S.fun.regulars[r.name]||0,lv=clamp(Math.floor(visits/3)+1,1,5);
+  return `<div class="dashRow"><span>⭐ ${r.name}</span>
+   <span class="lvlDots">${'●'.repeat(lv)}${'○'.repeat(5-lv)}</span>
+   <b>Lv.${BN(lv)} • ${BN(visits)} বার</b></div>`;}).join('');
+ const mission=MISSIONS[S.fun.mission];
+ const achGot=ACHIEVEMENTS.filter(a=>S.achievements[a.id]).length;
+ openSheet('📊 ড্যাশবোর্ড — চা সাম্রাজ্য',`
+  <div class="dashGrid">
+   ${stat('💰','টাকা','৳'+BN(Math.floor(S.taka)))}
+   ${stat('⭐','তারা',BN(S.stars))}
+   ${stat('📅','দিন',BN(S.day),BN(S.stats.daysPlayed)+' দিন খেলেছেন')}
+   ${stat('👑','প্রেস্টিজ','×'+BN(S.prestige),'+'+BN(S.prestige*25)+'% আয়')}
+   ${stat('🏪','আউটলেট',BN(owned.length)+' / ১০')}
+   ${stat('💸','প্যাসিভ আয়','৳'+BN(passiveMin)+'/মিনিট','অন্য আউটলেট থেকে')}
+  </div>
+  <div class="card dashBest"><div style="font-size:28px">👑</div><div class="grow">
+   <b>সেরা আউটলেট: ${best.name}</b>
+   <small>${TIERS[outletTier(best.id)].icon} ${TIERS[outletTier(best.id)].name} Lv.${BN(outletLevel(best.id))}
+   • প্যাসিভ ৳${BN(Math.round(outletPassivePerSec(best.id)*60*(1+S.prestige*.25)))}/মিনিট
+   • আপগ্রেড মোট ${BN(Object.values(outletUpgrades(best.id)).reduce((a,b)=>a+b,0))} লেভেল</small></div></div>
+  <h3 class="funH">📈 আয়ের চার্ট</h3>${chart}
+  <h3 class="funH">🏪 সব আউটলেট (${BN(owned.length)})</h3>
+  <div class="dashOutlets">${outletCards}</div>
+  <h3 class="funH">🎮 মোট রেকর্ড</h3>
+  <div class="dashGrid">
+   ${stat('🍵','মোট সার্ভ',BN(S.stats.served)+' জন')}
+   ${stat('💰','মোট আয়','৳'+BN(Math.floor(S.stats.totalEarned)))}
+   ${stat('✨','পারফেক্ট ঢালা',BN(S.fun.perfect)+' বার')}
+   ${stat('📱','ডেলিভারি',BN(S.fun.deliveries)+'টি')}
+   ${stat('🔥','সেরা কম্বো','×'+BN(S.stats.bestCombo))}
+   ${stat('🔥','ফিভার মোড',BN(S.fun.feverCount)+' বার')}
+  </div>
+  <h3 class="funH">📦 স্টক</h3><div class="dashStocks">${stockCards}</div>
+  <button class="ghostBtn dashLink" id="dashMarket">📦 বাজার ও রেসিপি খুলুন</button>
+  <h3 class="funH">🧪 রেসিপি (${BN(Object.keys(S.fun.recipes).length)}/${BN(RECIPES.length)})</h3>
+  <div class="dashChips">${recipeChips}</div>
+  <h3 class="funH">⭐ নিয়মিত কাস্টমার</h3>${regularRows}
+  <h3 class="funH">🎯 মিশন ও অর্জন</h3>
+  <div class="dashRow"><span>🗺️ মিশন চেইন</span><b>${BN(Math.min(S.fun.mission,MISSIONS.length))}/${BN(MISSIONS.length)} শেষ</b></div>
+  <div class="goalBar"><i style="width:${clamp(S.fun.mission/MISSIONS.length*100,0,100)}%"></i></div>
+  ${mission?`<small class="dashNote">চলমান: ${mission.name} (${BN(Math.min(mission.now(),mission.target))}/${BN(mission.target)})</small>`
+   :'<small class="dashNote">👑 সব মিশন শেষ!</small>'}
+  <div class="dashRow"><span>🏆 অর্জন</span><b>${BN(achGot)}/${BN(ACHIEVEMENTS.length)}</b></div>
+  <div class="goalBar"><i style="width:${clamp(achGot/ACHIEVEMENTS.length*100,0,100)}%"></i></div>
+  <div class="dashActions">
+   <button class="buyBtn" id="dashGoals">🎯 লক্ষ্য</button>
+   <button class="buyBtn alt" id="dashAch">🏆 অর্জন</button>
+   <button class="buyBtn" id="dashMap">🗺️ ম্যাপ</button>
+  </div>`);
+ const go=(id,fn)=>{const el=$(id);if(el)el.onclick=fn;};
+ go('#dashMarket',funPanel);go('#dashGoals',goalsPanel);
+ go('#dashAch',achievementsPanel);go('#dashMap',mapPanel);
+}
+
+const PANELS={dashboard:dashboardPanel,map:mapPanel,upgrades:upgradesPanel,goals:goalsPanel,achievements:achievementsPanel,prestige:prestigePanel};
 document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.panel==='play'){closeSheet();return;}PANELS[b.dataset.panel]();});
 
 /* ---------- Start / help ---------- */
@@ -1156,7 +1263,7 @@ $('#howBtn').onclick=()=>showModal(`<div style="font-size:28px">🍵</div><h2>�
  ৮️⃣ 🔥 কম্বো আর পারফেক্ট সার্ভে <b>ফিভার মোড</b> — ১২ সেকেন্ড আয় ×২!<br>
  ৯️⃣ 📱 <b>ডেলিভারি:</b> ফোনের অর্ডার ক্রম অনুযায়ী প্যাক করুন।<br>
  🔟 📦 চায়ের <b>স্টক</b> (দুধ/চিনি/পাতা) খেয়াল রাখুন, 🧪 দুটি আইটেম মিলিয়ে <b>স্পেশাল রেসিপি</b> বানান, ⭐ নিয়মিত কাস্টমারদের লেভেল বাড়ান!<br>
- ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!<br>🌟 <b>আজকের স্পেশাল</b> আইটেমে দাম +৫০%, আর 📸 <b>কার্ড</b> বোতামে নিজের স্কোরের ছবি শেয়ার করুন!</p>
+ ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!<br>📊 <b>ড্যাশবোর্ডে</b> পুরো সাম্রাজ্যের হিসাব — আউটলেট, আয়ের চার্ট, স্টক, রেকর্ড!<br>🌟 <b>আজকের স্পেশাল</b> আইটেমে দাম +৫০%, আর 📸 <b>কার্ড</b> বোতামে নিজের স্কোরের ছবি শেয়ার করুন!</p>
  <button class="bigBtn" onclick="document.querySelector('#modal').hidden=true;document.querySelector('#modalBackdrop').hidden=true">বুঝেছি!</button>`);
 /* ---------- 📸 Share score card (canvas image) ---------- */
 async function shareScoreCard(){
