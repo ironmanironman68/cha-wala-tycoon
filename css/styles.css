@@ -268,3 +268,59 @@ button{font-family:inherit;cursor:pointer;border:none}
 .pin.locked .lbl{background:rgba(240,240,240,.88);color:#5b6b62}
 .pin.owned .lbl{background:var(--green);color:#ffe9b0}
 .pin.current .dot{font-size:23px}
+
+/* ===== v4 detailed characters ===== */
+#shelf{font-size:17px}
+#backWall{height:28px}
+#lights{height:14px}
+#people{min-height:90px;gap:10px}
+#chaWala,#helper{animation:none}
+#chaWala svg{width:82px;height:89px;display:block;overflow:visible;animation:bob 2.4s ease-in-out infinite}
+#helper svg{width:66px;height:76px;display:block;overflow:visible;animation:bob 1.7s ease-in-out infinite reverse}
+#chaWala .cwApron{opacity:0;transition:opacity .4s}
+#chaWala.cafe .cwApron{opacity:1}
+#chaWala.cafe .cwGamcha{opacity:0}
+#chaWala.cafe .cwBody{fill:#f4f1e8}
+.pourArm{transform-box:view-box;transform-origin:67px 60px;animation:pour 2.6s ease-in-out infinite}
+@keyframes pour{0%,100%{transform:rotate(0)}35%,65%{transform:rotate(-7deg)}}
+.teaStream{stroke-dasharray:5 4;animation:stream .5s linear infinite,pourFade 2.6s ease-in-out infinite}
+@keyframes stream{to{stroke-dashoffset:-9}}
+@keyframes pourFade{0%,18%,82%,100%{opacity:0}35%,65%{opacity:1}}
+.cupSteam{animation:steamWisp 1.8s ease-in-out infinite}
+@keyframes steamWisp{0%,100%{opacity:.35;transform:translateY(1px)}50%{opacity:1;transform:translateY(-2px)}}
+.waveArm{transform-box:view-box;transform-origin:59px 62px;animation:wave 1.6s ease-in-out infinite}
+.charSvg .waveArm{transform-origin:55px 46px}
+@keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+#chaWala.serving svg{animation:serveBounce .6s ease}
+#helper.serving svg{animation:serveBounce .6s ease}
+#helper.serving .trayArm{transform:translateY(-5px)}
+.trayArm{transition:transform .25s}
+@keyframes serveBounce{0%{transform:translateY(0)}35%{transform:translateY(-7px) rotate(-2deg)}70%{transform:translateY(1px)}100%{transform:translateY(0)}}
+#customers{min-height:136px;gap:4px;padding:0 6px}
+#customers::before{content:"";position:absolute;left:2%;right:2%;bottom:14px;height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#8a5a2b 0 46px,#75562a 46px 50px);box-shadow:0 5px 7px rgba(60,35,5,.4);z-index:0}
+.customer{flex:1 1 0;min-width:0;max-width:108px;animation:none;z-index:1}
+.customer.fresh{animation:pop .3s ease}
+.customer .order{font-size:18px;flex-wrap:wrap;max-width:100%}
+.charWrap{line-height:0;margin-top:3px}
+.charSvg{width:66px;max-width:100%;height:auto;display:block;overflow:visible;animation:bob 2.3s ease-in-out infinite}
+.customer:nth-child(2) .charSvg{animation-delay:.4s}
+.customer:nth-child(3) .charSvg{animation-delay:.8s}
+.customer:nth-child(4) .charSvg{animation-delay:1.2s}
+.customer .patience{width:86%;margin-top:3px}
+.customer.mood-impatient .charSvg{animation:tapFoot .45s ease-in-out infinite}
+@keyframes tapFoot{0%,100%{transform:rotate(-1.6deg)}50%{transform:rotate(1.6deg) translateY(-2px)}}
+.customer.mood-angry .charSvg{animation:angryShake .28s ease-in-out infinite}
+@keyframes angryShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-2.5px) rotate(-1deg)}75%{transform:translateX(2.5px) rotate(1deg)}}
+.customer.mood-happy .charSvg{animation:happyJump .5s ease-in-out infinite}
+@keyframes happyJump{0%,100%{transform:translateY(0)}45%{transform:translateY(-8px)}}
+.sweat{animation:sweatDrop 1s ease-in infinite}
+@keyframes sweatDrop{0%{opacity:0;transform:translateY(-3px)}35%{opacity:1}100%{opacity:0;transform:translateY(7px)}}
+.steamPuff{animation:steamWisp .7s ease-in-out infinite}
+@media (max-height:700px){
+ #people{min-height:76px}
+ #chaWala svg{width:68px;height:74px}
+ #helper svg{width:55px;height:64px}
+ #customers{min-height:118px}
+ .charSvg{width:55px}
+ .customer .order{font-size:16px;min-height:24px}
+}

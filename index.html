@@ -13,7 +13,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Baloo+Da+2:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/styles.css?v=3">
+<link rel="stylesheet" href="css/styles.css?v=4">
 </head>
 <body>
 <div id="app">
@@ -53,8 +53,86 @@
         <div id="lights"></div>
         <div id="backWall"><span class="poster">চা<br>১০৳</span><span class="clock">🕐</span><span class="poster p2">সিঙ্গারা<br>১৫৳</span></div>
         <div id="people">
-          <div id="helper" hidden><span class="head">🧒🏽</span><span class="torso helperTorso"></span></div>
-          <div id="chaWala"><span class="head">🧔🏽</span><span class="torso"></span><span class="gamcha"></span></div>
+          <div id="helper" hidden aria-label="হেল্পার ছেলে">
+            <svg viewBox="0 0 90 104" role="img" aria-label="হেল্পার ছেলে">
+              <ellipse cx="45" cy="100" rx="24" ry="4" fill="rgba(60,35,5,.3)"/>
+              <path d="M30 58 Q45 50 60 58 L62 96 Q45 102 28 96 Z" fill="#f08a1d"/>
+              <path d="M30 58 Q45 50 60 58 L61 70 Q45 76 29 70 Z" fill="#d97e06" opacity=".55"/>
+              <circle cx="45" cy="72" r="7" fill="#fff6e5"/><path d="M40 72 q5-6 10 0 q-5 5-10 0" fill="#0e7a5f"/>
+              <path d="M31 62 Q18 68 14 80" stroke="#f08a1d" stroke-width="10" fill="none" stroke-linecap="round"/>
+              <path d="M16 78 Q12 84 10 88" stroke="#a0662c" stroke-width="7" fill="none" stroke-linecap="round"/>
+              <g class="trayArm">
+                <ellipse cx="16" cy="86" rx="15" ry="3.5" fill="#8a8f96"/><ellipse cx="16" cy="84.5" rx="15" ry="3" fill="#c7ccd1"/>
+                <path d="M7 84 l2-8 h8 l2 8Z" fill="#fff"/><ellipse cx="13" cy="76" rx="4.5" ry="1.6" fill="#b5651d"/>
+                <path d="M19 84 l2-8 h8 l2 8Z" fill="#fff"/><ellipse cx="25" cy="76" rx="4.5" ry="1.6" fill="#7a3b12"/>
+              </g>
+              <g class="waveArm">
+                <path d="M59 62 Q72 56 76 44" stroke="#f08a1d" stroke-width="10" fill="none" stroke-linecap="round"/>
+                <path d="M74 48 Q78 40 79 34" stroke="#a0662c" stroke-width="7" fill="none" stroke-linecap="round"/>
+                <circle cx="79" cy="32" r="5" fill="#a0662c"/>
+              </g>
+              <rect x="40" y="42" width="10" height="12" rx="4" fill="#a0662c"/>
+              <circle cx="29" cy="30" r="4.5" fill="#a0662c"/><circle cx="61" cy="30" r="4.5" fill="#a0662c"/>
+              <circle cx="45" cy="29" r="17" fill="#b07a45"/>
+              <path d="M27 27 Q28 10 45 10 Q62 10 63 27 L63 22 Q45 15 27 22Z" fill="#1d1512"/>
+              <path d="M26 20 Q45 6 64 20 L64 15 Q45 3 26 15Z" fill="#e5484d"/>
+              <path d="M62 17 q12-3 15 3 q-8 4-15 1Z" fill="#c22f35"/>
+              <circle cx="45" cy="10" r="3" fill="#fff6e5"/>
+              <circle cx="38" cy="29" r="2.2" fill="#201612"/><circle cx="52" cy="29" r="2.2" fill="#201612"/>
+              <path d="M34 24 q4-2.5 8 0M48 24 q4-2.5 8 0" stroke="#2b1d16" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M45 30 q2 3 0 5" stroke="#7c4a21" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+              <path d="M37 38 Q45 45 53 38 Q51 46 45 46 Q39 46 37 38Z" fill="#fff"/>
+              <circle cx="33" cy="36" r="3.4" fill="#e88" opacity=".55"/><circle cx="57" cy="36" r="3.4" fill="#e88" opacity=".55"/>
+              <circle cx="36" cy="34" r="1" fill="#7c4a21"/><circle cx="54" cy="34" r="1" fill="#7c4a21"/>
+            </svg>
+          </div>
+          <div id="chaWala" aria-label="চা-ওয়ালা মামা">
+            <svg viewBox="0 0 96 104" role="img" aria-label="চা-ওয়ালা মামা">
+              <ellipse cx="48" cy="101" rx="27" ry="4" fill="rgba(60,35,5,.3)"/>
+              <path class="cwBody" d="M27 56 Q48 47 69 56 L72 100 L24 100Z" fill="#0e7a5f"/>
+              <path d="M27 56 Q48 47 69 56 L70 68 Q48 75 26 68Z" fill="#0b5c46" opacity=".6"/>
+              <path d="M41 52 L48 62 L55 52 L52 50 L48 56 L44 50Z" fill="#fff6e5"/>
+              <path d="M48 62 L48 100" stroke="rgba(255,255,255,.4)" stroke-width="2.5"/>
+              <circle cx="48" cy="70" r="1.8" fill="#ffd98a"/><circle cx="48" cy="79" r="1.8" fill="#ffd98a"/><circle cx="48" cy="88" r="1.8" fill="#ffd98a"/>
+              <path class="cwApron" d="M34 64 L62 64 L65 100 L31 100Z" fill="#2b2b33"/>
+              <path class="cwApron" d="M34 64 Q48 58 62 64 L61 72 Q48 66 35 72Z" fill="#17171d"/>
+              <path class="cwGamcha" d="M28 54 L44 100 L34 100 L23 60Z" fill="#d94f4f"/>
+              <path class="cwGamcha" d="M25 66 L38 66M27 78 L41 78M29 90 L43 90" stroke="#fff" stroke-width="3"/>
+              <path d="M29 60 Q16 68 15 82" stroke="#0e7a5f" stroke-width="11" fill="none" stroke-linecap="round"/>
+              <path d="M15 80 Q16 88 21 91" stroke="#96613a" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+              <g class="cupHand">
+                <path d="M17 92 l2-10 h11 l2 10Z" fill="#eaf7ff" stroke="#9fc6d8" stroke-width="1.4"/>
+                <path d="M18.5 88 h12 l1 4 h-14Z" fill="#a85a18"/>
+                <path class="cupSteam" d="M22 78 q-3-5 0-9M27 78 q3-5 0-9" stroke="rgba(255,255,255,.9)" stroke-width="2" fill="none" stroke-linecap="round"/>
+              </g>
+              <g class="pourArm">
+                <path d="M67 60 Q80 58 84 46" stroke="#0e7a5f" stroke-width="11" fill="none" stroke-linecap="round"/>
+                <path d="M82 50 Q86 42 85 36" stroke="#96613a" stroke-width="7.5" fill="none" stroke-linecap="round"/>
+                <circle cx="85" cy="34" r="5" fill="#96613a"/>
+                <g class="pourKettle">
+                  <path d="M70 38 Q70 24 82 24 Q94 24 94 38 Q94 47 82 47 Q70 47 70 38Z" fill="#c7ccd1"/>
+                  <path d="M70 38 Q70 24 82 24 Q94 24 94 38" fill="#e8ecef"/>
+                  <path d="M71 34 L59 27 L62 38 L71 41Z" fill="#9aa1a8"/>
+                  <path d="M78 24 q4-6 9 0" stroke="#555" stroke-width="3" fill="none"/>
+                  <circle cx="82" cy="21" r="3" fill="#333"/>
+                  <path d="M93 32 q8 3 4 10" stroke="#555" stroke-width="3.5" fill="none"/>
+                </g>
+                <path class="teaStream" d="M60 28 Q42 44 28 80" stroke="#c97a26" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              </g>
+              <rect x="42" y="40" width="12" height="14" rx="5" fill="#96613a"/>
+              <circle cx="30" cy="28" r="5" fill="#96613a"/><circle cx="66" cy="28" r="5" fill="#96613a"/>
+              <circle cx="48" cy="27" r="18" fill="#a8703f"/>
+              <path d="M31 31 Q33 49 48 50 Q63 49 65 31 Q61 43 48 43 Q35 43 31 31Z" fill="#241812"/>
+              <path d="M38 39 Q48 35 58 39 Q54 44 48 44 Q42 44 38 39Z" fill="#241812"/>
+              <path d="M29 26 Q29 8 48 8 Q67 8 67 26 Q62 15 48 15 Q34 15 29 26Z" fill="#1d1512"/>
+              <path d="M35 14 q6-4 13-3" stroke="#4a3423" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+              <circle cx="41" cy="27" r="2.3" fill="#201612"/><circle cx="55" cy="27" r="2.3" fill="#201612"/>
+              <path d="M36 22 q5-3 9-1M51 21 q5-2 9 1" stroke="#241812" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <path d="M48 28 q2.5 3.5 0 6" stroke="#7c4a21" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M42 40 Q48 44 54 40" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <circle cx="35" cy="34" r="3.6" fill="#e88" opacity=".45"/><circle cx="61" cy="34" r="3.6" fill="#e88" opacity=".45"/>
+            </svg>
+          </div>
           <div id="decor"></div>
         </div>
         <div id="counter">
@@ -105,6 +183,6 @@
 <section id="modal" hidden><div id="modalBody"></div></section>
 
 <div id="toast" hidden></div>
-<script src="js/app.js?v=3"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
