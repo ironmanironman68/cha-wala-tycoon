@@ -615,3 +615,33 @@ body.fever #comboLabel{animation:funPulse .5s ease infinite}
 .dashRow b{white-space:nowrap;color:var(--green)}
 .dashActions{display:flex;gap:7px;margin:12px 0 2px}
 .dashActions .buyBtn{flex:1;padding:8px 6px}
+
+/* ===== v17 🌍 world expansion + crisp bubbles ===== */
+.countryChips{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.countryChips::-webkit-scrollbar{display:none}
+.countryChip{flex:0 0 auto;border:1.5px solid #cfe3d8;background:#fff;color:var(--green);border-radius:99px;padding:6px 11px;font-size:12.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.countryChip small{font-weight:700;color:#5b6b62}
+.countryChip.active{background:var(--green);color:#ffe9b0;border-color:var(--green)}
+.countryChip.active small{color:#cfe8dc}
+.countryChip.locked{opacity:.62}
+.worldMap{position:relative;height:170px;border-radius:16px;overflow:hidden;margin:2px 0 8px;
+ background:radial-gradient(ellipse 46% 62% at 22% 38%,#8fd0a0 0 58%,transparent 60%),
+ radial-gradient(ellipse 30% 44% at 52% 30%,#a8d8a8 0 58%,transparent 60%),
+ radial-gradient(ellipse 34% 52% at 68% 46%,#8fd0a0 0 58%,transparent 60%),
+ radial-gradient(ellipse 20% 30% at 82% 72%,#b7e6b0 0 58%,transparent 60%),
+ linear-gradient(180deg,#bfe6f7,#8fd0ee);border:2px solid #7cc4e8}
+.countryMap{position:relative;height:150px;border-radius:16px;overflow:hidden;margin:0 0 8px;
+ background:radial-gradient(ellipse 70% 80% at 50% 45%,#cdeec9 0 55%,transparent 72%),
+ linear-gradient(180deg,#dff3e4,#a8dcf2);border:2px solid #7cc98a}
+.worldLbl{position:absolute;left:8px;top:6px;font-size:11.5px;font-weight:800;color:#0b4d38;background:rgba(255,255,255,.85);padding:2px 9px;border-radius:99px;z-index:2}
+.worldPin{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.92);border:1.5px solid rgba(11,61,46,.3);border-radius:99px;padding:2px 8px 2px 5px;display:flex;align-items:center;gap:3px;font-size:15px;line-height:1.25;box-shadow:0 3px 7px rgba(0,0,0,.25);z-index:3;white-space:nowrap}
+.worldPin small{font-size:10.5px;font-weight:800;color:#0b4d38}
+.worldPin.current{background:var(--green);border-color:var(--amber);outline:2px solid var(--amber)}
+.worldPin.current small{color:#ffe9b0}
+.worldPin.locked{opacity:.65;filter:grayscale(.7)}
+.mapProgress{margin:4px 2px;font-size:12.5px;font-weight:700;color:#0b5c46;background:#e9f4ec;border-radius:10px;padding:7px 10px;line-height:1.45}
+.gfxToggle{display:flex;gap:6px;margin-left:auto}
+.gfxToggle .buyBtn{padding:6px 14px;font-size:12.5px}
+.bubble3d{border:1.5px solid rgba(11,61,46,.22);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.bubble3d .bOrder{font-size:20px}
+.bubble3d .bStory{font-size:10.5px}
