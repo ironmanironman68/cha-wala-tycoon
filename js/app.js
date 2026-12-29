@@ -16,16 +16,16 @@ const COFFEE_ICON=`<svg class="itemIcon" viewBox="0 0 48 48" aria-hidden="true">
 
 /* ---------- Data ---------- */
 const MENU=[
- {id:'rong', name:'রং চা',   icon:'🍵', price:10, unlockDay:1},
- {id:'dudh', name:'দুধ চা',  icon:'☕', price:15, unlockDay:1},
- {id:'biscuit',name:'বিস্কুট',icon:'🍪', price:10, unlockDay:1},
- {id:'singara',name:'সিঙ্গারা',icon:'🥟', price:15, unlockDay:2},
- {id:'bon',  name:'বনরুটি',  icon:'🍞', price:20, unlockDay:3},
- {id:'lebu', name:'লেবু চা', icon:LEBU_ICON, price:20, unlockDay:4},
- {id:'ada',  name:'আদা চা',  icon:ADA_ICON, price:25, unlockDay:5},
- {id:'coffee',name:'কফি',    icon:COFFEE_ICON, price:40, unlockDay:7},
- {id:'cake', name:'কেক',     icon:'🍰', price:50, unlockDay:9},
- {id:'malai',name:'মালাই চা',icon:MALAI_ICON, price:60, unlockDay:12},
+ {id:'rong', name:'রং চা',   icon:'🍵', price:10, unlockDay:1, unlockLevel:1},
+ {id:'dudh', name:'দুধ চা',  icon:'☕', price:15, unlockDay:1, unlockLevel:1},
+ {id:'biscuit',name:'বিস্কুট',icon:'🍪', price:10, unlockDay:1, unlockLevel:1},
+ {id:'singara',name:'সিঙ্গারা',icon:'🥟', price:15, unlockDay:2, unlockLevel:1},
+ {id:'bon',  name:'বনরুটি',  icon:'🍞', price:20, unlockDay:3, unlockLevel:2},
+ {id:'lebu', name:'লেবু চা', icon:LEBU_ICON, price:20, unlockDay:4, unlockLevel:2},
+ {id:'ada',  name:'আদা চা',  icon:ADA_ICON, price:25, unlockDay:5, unlockLevel:3},
+ {id:'coffee',name:'কফি',    icon:COFFEE_ICON, price:40, unlockDay:7, unlockLevel:3},
+ {id:'cake', name:'কেক',     icon:'🍰', price:50, unlockDay:9, unlockLevel:4},
+ {id:'malai',name:'মালাই চা',icon:MALAI_ICON, price:60, unlockDay:12, unlockLevel:5},
 ];
 const REGIONS=[
  {id:'dhaka',   name:'ঢাকা',       x:50.2,y:47.4,side:'l',cost:0,     mult:1,   desc:'রাজধানীর আড্ডা, কাস্টমার সবচেয়ে বেশি!'},
@@ -92,52 +92,70 @@ const ACHIEVEMENTS=[
 
 /* ---------- Save ---------- */
 const SAVE_KEY='cha-wala-tycoon-save-v1';
+function baseUpgrades(){return{seat:0,kettle:0,stove:0,helper:0,decor:0,cup:0};}
 function defaultSave(){return{
  taka:100, stars:0, day:1, prestige:0,
- upgrades:{seat:0,kettle:0,stove:0,helper:0,decor:0,cup:0},
- outlets:{dhaka:{level:1}}, currentOutlet:'dhaka',
+ outlets:{dhaka:{level:1,upgrades:baseUpgrades()}}, currentOutlet:'dhaka',
  achievements:{}, goalDay:0, goalsClaimed:{},
  stats:{served:0,totalEarned:0,bestCombo:0,bestDay:0,daysPlayed:0},
 };}
 let S;
 try{S=Object.assign(defaultSave(),JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){S=defaultSave();}
-S.upgrades=Object.assign(defaultSave().upgrades,S.upgrades||{});
+const legacyUpgrades=Object.assign(baseUpgrades(),S.upgrades||{});
 S.stats=Object.assign(defaultSave().stats,S.stats||{});
 if(!S.outlets||!S.outlets.dhaka)S.outlets={dhaka:{level:1}};
 for(const id in S.outlets){const o=S.outlets[id]||{};
- o.level=clamp(Math.round(o.level)||1,1,MAX_OUTLET_LEVEL);S.outlets[id]=o;}
+ o.level=clamp(Math.round(o.level)||1,1,MAX_OUTLET_LEVEL);
+ o.upgrades=Object.assign(baseUpgrades(),o.upgrades||{});
+ UPGRADES.forEach(u=>o.upgrades[u.id]=clamp(Math.round(o.upgrades[u.id])||0,0,u.max));
+ S.outlets[id]=o;}
 if(!S.outlets[S.currentOutlet])S.currentOutlet='dhaka';
 /* Migrate pre-per-outlet saves: the old global tier becomes Dhaka's own
    outlet level so its view is preserved; other outlets keep their level,
    and every newly bought outlet starts at level 1 (roadside tong). */
 if(!S.outletTierV){
- const oldTotal=Object.values(S.upgrades).reduce((a,b)=>a+(b||0),0)
+ const oldTotal=Object.values(legacyUpgrades).reduce((a,b)=>a+(b||0),0)
   +Object.values(S.outlets).reduce((a,o)=>a+o.level,0);
  const oldTier=oldTotal>=55?5:oldTotal>=38?4:oldTotal>=24?3:oldTotal>=14?2:oldTotal>=6?1:0;
  S.outlets.dhaka.level=Math.max(S.outlets.dhaka.level,oldTier+1);
  S.outletTierV=1;
 }
+/* Per-outlet upgrades: every outlet (kettle/stove/seats/helper/decor/cup)
+   has its OWN levels. Old global upgrades migrate into Dhaka only;
+   other/new outlets start at base. */
+if(!S.perOutletUpgradesV){
+ UPGRADES.forEach(u=>{
+  S.outlets.dhaka.upgrades[u.id]=clamp(Math.max(S.outlets.dhaka.upgrades[u.id]||0,legacyUpgrades[u.id]||0),0,u.max);});
+ S.perOutletUpgradesV=1;
+}
+delete S.upgrades;
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- Derived ---------- */
 function region(){return REGIONS.find(r=>r.id===S.currentOutlet)||REGIONS[0];}
 function outletLevel(id){return (S.outlets[id||S.currentOutlet]||{}).level||0;}
-function totalUpgradeLevels(){return Object.values(S.upgrades).reduce((a,b)=>a+b,0);}
+function outletUpgrades(id){const o=S.outlets[id||S.currentOutlet];
+ if(!o)return baseUpgrades();if(!o.upgrades)o.upgrades=baseUpgrades();return o.upgrades;}
+function curUp(){return outletUpgrades(S.currentOutlet);}
+function totalUpgradeLevels(){return Object.values(S.outlets).reduce((a,o)=>a+Object.values(o.upgrades||{}).reduce((x,y)=>x+(y||0),0),0);}
 /* Visual tier belongs to EACH outlet: level 1..6 -> tier 0..5. */
 function outletTier(id){return clamp(outletLevel(id)-1,0,5);}
 function tierOf(s){return clamp(((s.outlets[s.currentOutlet]||{}).level||1)-1,0,5);}
 function bestOutletTier(s){return Math.max(0,...Object.values(s.outlets).map(o=>clamp((o.level||1)-1,0,5)));}
 function tierSign(id){const r=REGIONS.find(x=>x.id===(id||S.currentOutlet))||REGIONS[0];
  return r.name+' • '+TIERS[outletTier(r.id)].sign;}
-function seats(){return 3+S.upgrades.seat+(outletLevel()>=3?1:0);}
-function priceMult(){return region().mult*(1+S.upgrades.kettle*.05+S.upgrades.cup*.04)*(1+S.prestige*.25)*(1+(outletLevel()-1)*.12);}
-function patienceBase(){return 16*(1+S.upgrades.stove*.08);}
+function seats(id){return 3+outletUpgrades(id).seat+(outletLevel(id)>=3?1:0);}
+function priceMult(id){const r=REGIONS.find(x=>x.id===(id||S.currentOutlet))||REGIONS[0],u=outletUpgrades(id);
+ return r.mult*(1+u.kettle*.05+u.cup*.04)*(1+S.prestige*.25)*(1+(outletLevel(id)-1)*.12);}
+function patienceBase(){return 16*(1+curUp().stove*.08);}
 function dayTarget(){return Math.round((250+S.day*90)*region().mult*(1+S.prestige*.2));}
-function upgradeCost(u){return Math.round(u.base*Math.pow(1.65,S.upgrades[u.id]));}
+function upgradeCost(u,id){return Math.round(u.base*Math.pow(1.65,outletUpgrades(id)[u.id]));}
 function outletUpgradeCost(id){if(outletLevel(id)>=MAX_OUTLET_LEVEL)return 0;
  return Math.round(600*Math.pow(1.9,outletLevel(id))*(REGIONS.find(r=>r.id===id).mult));}
+function outletPassivePerSec(id){const r=REGIONS.find(x=>x.id===id),u=outletUpgrades(id);
+ return r.mult*S.outlets[id].level*0.9*(1+u.kettle*.05+u.cup*.04+u.decor*.06+u.helper*.1+u.seat*.03+u.stove*.02);}
 function passivePerSec(){let p=0;for(const id in S.outlets){if(id===S.currentOutlet)continue;
- const r=REGIONS.find(x=>x.id===id);p+=r.mult*S.outlets[id].level*0.9;}return p*(1+S.prestige*.25);}
+ p+=outletPassivePerSec(id);}return p*(1+S.prestige*.25);}
 
 /* ---------- Game state ---------- */
 let playing=false, timeLeft=0, dayEarned=0, combo=0, customers=[], nextId=1,
@@ -178,13 +196,13 @@ function renderScene(){
  $('#decor').textContent=TIERS[tier].decor;
  $('#tables').textContent=TIERS[tier].tables;
  $('#lights').textContent=tier>=1?'● ● ● ● ● ● ●':'· · · · · · ·';
- $('#helper').hidden=S.upgrades.helper<1;
+ $('#helper').hidden=curUp().helper<1;
  $('#chaWala').classList.toggle('cafe',tier>=3);
  scene.classList.toggle('raining',activeEvent==='rain');
  $('#darkOverlay').hidden=activeEvent!=='loadshedding';
- if(window.Game3D&&Game3D.active){Game3D.setTier(tier,tierSign());Game3D.setHelper(S.upgrades.helper>=1);Game3D.setEvent(activeEvent);}
+ if(window.Game3D&&Game3D.active){Game3D.setTier(tier,tierSign());Game3D.setHelper(curUp().helper>=1);Game3D.setEvent(activeEvent);}
 }
-function unlocked(item){return S.day>=item.unlockDay||S.prestige>0;}
+function unlocked(item,id){return outletLevel(id)>=(item.unlockLevel||1);}
 function renderMenu(){
  const needed=new Set();
  customers.forEach(c=>{if(!c.leaving)c.order.forEach(o=>{if(!o.done)needed.add(o.id);});});
@@ -193,7 +211,7 @@ function renderMenu(){
   return `<button class="menuItem ${un?'':'locked'} ${needed.has(m.id)?'needed':''}" data-item="${m.id}">
    ${un?'':'<span class="lockTag">🔒</span>'}
    <span class="ic">${m.icon}</span><span class="nm">${m.name}</span>
-   <span class="pr">${un?'৳'+BN(Math.round(m.price*priceMult())):'দিন '+BN(m.unlockDay)}</span></button>`;
+   <span class="pr">${un?'৳'+BN(Math.round(m.price*priceMult())):'আউটলেট Lv.'+BN(m.unlockLevel||1)}</span></button>`;
  }).join('');
  document.querySelectorAll('.menuItem').forEach(b=>b.onclick=()=>serveItem(b.dataset.item));
 }
@@ -380,7 +398,7 @@ function spawnCustomer(vip=false){
 function serveItem(itemId,byHelper=false){
  if(!playing)return;
  const item=MENU.find(m=>m.id===itemId);
- if(!unlocked(item)){toast('🔒 '+item.name+' আনলক হবে দিন '+BN(item.unlockDay)+'-এ');return;}
+ if(!unlocked(item)){toast('🔒 '+item.name+' এই আউটলেটে আনলক হবে Lv.'+BN(item.unlockLevel||1)+'-এ');return;}
  const c=customers.find(c=>!c.leaving&&c.order.some(o=>o.id===itemId&&!o.done));
  if(!c){if(!byHelper){combo=0;beep(180,.08,'square',.04);renderHeader();}return;}
  c.order.find(o=>o.id===itemId&&!o.done).done=true;
@@ -397,7 +415,7 @@ function completeCustomer(c){
  const patienceRatio=c.patience/c.maxPatience;
  combo++;bestComboToday=Math.max(bestComboToday,combo);
  S.stats.bestCombo=Math.max(S.stats.bestCombo,combo);
- const tip=base*(patienceRatio*.35)*(1+S.upgrades.decor*.1)*(c.vip?2.5:1);
+ const tip=base*(patienceRatio*.35)*(1+curUp().decor*.1)*(c.vip?2.5:1);
  const comboBonus=combo>=3?base*.05*(combo-2):0;
  const total=Math.round(base+tip+comboBonus);
  dayEarned+=total;S.taka+=total;S.stats.served++;S.stats.totalEarned+=total;servedToday++;
@@ -475,8 +493,8 @@ function tick(ts){
   toast('😡 কাস্টমার রেগে চলে গেলেন!');beep(200,.15,'square',.05);}
  if(customers.some(c=>moodOf(c)!==c.moodShown))changed=true;
  // helper auto-serve
- if(S.upgrades.helper>0){helperTimer-=dt;
-  if(helperTimer<=0){helperTimer=Math.max(1.6,4.5-S.upgrades.helper*.6);
+ if(curUp().helper>0){helperTimer-=dt;
+  if(helperTimer<=0){helperTimer=Math.max(1.6,4.5-curUp().helper*.6);
    const c=customers.find(x=>!x.leaving);if(c){const o=c.order.find(o=>!o.done);if(o)serveItem(o.id,true);}}}
  // events
  eventTimer-=dt;
@@ -566,7 +584,9 @@ function mapPanel(){
    ${owned?`<small>${TIERS[tier].icon} <b>${TIERS[tier].name}</b> • Lv.${BN(lv)}/${BN(MAX_OUTLET_LEVEL)} ${tierDotsHTML(tier)}</small>
    <small>${next?'পরের ধাপ: '+next.icon+' '+next.name+' — '+next.desc:'👑 সর্বোচ্চ ধাপ!'}</small>`
     :`<small>শুরু হবে ${TIERS[0].icon} <b>${TIERS[0].name}</b> হিসেবে — আপগ্রেডে ধাপে ধাপে বদলাবে</small>`}
-   <small>আয়ের গুণ ×${BN(r.mult)}${owned&&!cur?' • প্যাসিভ আয় চলছে':''}</small></div></div>
+   <small>আয়ের গুণ ×${BN(r.mult)}${owned&&!cur?' • প্যাসিভ আয় ৳'+BN(Math.round(outletPassivePerSec(r.id)*60*(1+S.prestige*.25)))+'/মিনিট':''}</small>
+   ${owned?`<small>নিজের আপগ্রেড: ${UPGRADES.map(u=>u.icon+BN(outletUpgrades(r.id)[u.id])).join(' ')}</small>`
+    :'<small>সব আপগ্রেড (কেটলি/চুলা/বেঞ্চ/হেল্পার/সাজ/কাপ) বেস থেকে শুরু হবে</small>'}</div></div>
    <div class="cardActions">
    ${owned?`${cur?'':`<button class="buyBtn" data-play="${r.id}">▶️ খেলুন</button>`}
      ${next?`<button class="buyBtn alt" data-upoutlet="${r.id}" ${S.taka<upCost?'disabled':''}>⬆️ ${next.name} ৳${BN(upCost)}</button>`
@@ -586,13 +606,13 @@ function mapPanel(){
   ${cards}`);
  document.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
   const r=REGIONS.find(x=>x.id===b.dataset.buy);
-  if(S.taka<r.cost)return;S.taka-=r.cost;S.outlets[r.id]={level:1};save();
-  toast('🎉 '+r.name+'-এ নতুন '+TIERS[0].name+' খুললেন! আপগ্রেড করে বড় করুন',3400);
+  if(S.taka<r.cost)return;S.taka-=r.cost;S.outlets[r.id]={level:1,upgrades:baseUpgrades()};save();
+  toast('🎉 '+r.name+'-এ নতুন '+TIERS[0].name+' খুললেন! সব আপগ্রেড বেস থেকে — আলাদা করে বড় করুন',3400);
   checkAchievements();renderAll();mapPanel();});
  document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>{
   S.currentOutlet=b.dataset.play;save();customers=[];combo=0;
   closeSheet();renderAll();
-  toast('🏪 '+region().name+' — '+TIERS[outletTier()].icon+' '+TIERS[outletTier()].name+' (Lv.'+BN(outletLevel())+')');});
+  toast('🏪 '+region().name+' — '+TIERS[outletTier()].icon+' '+TIERS[outletTier()].name+' (Lv.'+BN(outletLevel())+') • হেল্পার Lv.'+BN(curUp().helper)+' • আসন '+BN(seats()));});
  document.querySelectorAll('[data-upoutlet]').forEach(b=>b.onclick=()=>{
   if(upgradeOutlet(b.dataset.upoutlet)){renderAll();mapPanel();}});
  document.querySelectorAll('.pin').forEach(p=>p.onclick=()=>{
@@ -603,14 +623,14 @@ function upgradesPanel(){
  const tier=tierOf(S);
  const next=TIERS[tier+1];
  const cards=UPGRADES.map(u=>{
-  const lv=S.upgrades[u.id],maxed=lv>=u.max,cost=maxed?0:upgradeCost(u);
+  const lv=curUp()[u.id],maxed=lv>=u.max,cost=maxed?0:upgradeCost(u);
   return `<div class="card"><div style="font-size:32px">${u.icon}</div>
    <div class="grow"><b>${u.name}</b> <span class="lvlDots">${'●'.repeat(lv)}${'○'.repeat(u.max-lv)}</span>
    <small>${u.desc}</small><small>লেভেল ${BN(lv)}/${BN(u.max)}</small></div>
    <button class="buyBtn" data-up="${u.id}" ${maxed||S.taka<cost?'disabled':''}>${maxed?'MAX':'⬆️ ৳'+BN(cost)}</button></div>`;
  }).join('');
  const upCost=outletUpgradeCost(S.currentOutlet);
- openSheet('⬆️ আপগ্রেড',`
+ openSheet('⬆️ '+region().name+' আউটলেটের আপগ্রেড',`
   <div class="card outletCard"><div class="cardTop">${tierPreviewHTML(tier)}
    <div class="grow"><b>${region().name} আউটলেট: ${TIERS[tier].icon} ${TIERS[tier].name}</b>
    <small>Lv.${BN(outletLevel())}/${BN(MAX_OUTLET_LEVEL)} ${tierDotsHTML(tier)} — ${TIERS[tier].desc}</small>
@@ -620,14 +640,14 @@ function upgradesPanel(){
    ${next?`<div class="cardActions nextRow"><span class="nextLbl">পরের ধাপ ➜</span>${tierPreviewHTML(tier+1,true)}
      <button class="buyBtn" id="upCurrentOutlet" ${S.taka<upCost?'disabled':''}>⬆️ আপগ্রেড ৳${BN(upCost)}</button></div>`:''}
   </div>
-  <p style="margin:4px 2px">💰 টাকা: <b>৳${BN(Math.floor(S.taka))}</b></p>${cards}`);
+  <p style="margin:4px 2px">💰 টাকা: <b>৳${BN(Math.floor(S.taka))}</b> • নিচের আপগ্রেড শুধু <b>${region().name}</b> আউটলেটের — প্রতিটা আউটলেটের কেটলি/চুলা/বেঞ্চ/হেল্পার/সাজ/কাপ আলাদা, নতুন আউটলেট বেস থেকে শুরু।</p>${cards}`);
  const uco=$('#upCurrentOutlet');
  if(uco)uco.onclick=()=>{if(upgradeOutlet(S.currentOutlet)){renderAll();upgradesPanel();}};
  document.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{
   const u=UPGRADES.find(x=>x.id===b.dataset.up),cost=upgradeCost(u);
-  if(S.taka<cost||S.upgrades[u.id]>=u.max)return;
-  S.taka-=cost;S.upgrades[u.id]++;save();checkAchievements();
-  toast(u.icon+' '+u.name+' লেভেল '+BN(S.upgrades[u.id])+'!');
+  if(S.taka<cost||curUp()[u.id]>=u.max)return;
+  S.taka-=cost;curUp()[u.id]++;save();checkAchievements();
+  toast(region().name+': '+u.icon+' '+u.name+' লেভেল '+BN(curUp()[u.id])+'!');
   renderAll();upgradesPanel();});
 }
 function goalsPanel(){
@@ -663,13 +683,13 @@ function prestigePanel(){
  openSheet('👑 প্রেস্টিজ',`
   <div class="card"><div style="font-size:36px">👑</div><div class="grow">
    <b>প্রেস্টিজ লেভেল: ${BN(S.prestige)}</b>
-   <small>প্রেস্টিজ করলে টাকা, দিন আর আপগ্রেড রিসেট হবে, কিন্তু আউটলেট আর অর্জন থাকবে — আর সব আয়ে স্থায়ী +২৫% বোনাস পাবেন!</small>
+   <small>প্রেস্টিজ করলে টাকা, দিন আর সব আউটলেটের আপগ্রেড রিসেট হবে, কিন্তু আউটলেটের ধাপ আর অর্জন থাকবে — আর সব আয়ে স্থায়ী +২৫% বোনাস পাবেন!</small>
    <small>${can?'✅ এখন প্রেস্টিজ করতে পারবেন':'🔒 দিন ১০-এ পৌঁছালে প্রেস্টিজ খুলবে (এখন দিন '+BN(S.day)+')'}</small></div></div>
   <button class="bigBtn" id="prestigeBtn" ${can?'':'disabled style="opacity:.5"'}>👑 প্রেস্টিজ করুন (+২৫% আয়)</button>
   <button class="ghostBtn" id="resetBtn" style="color:#e5484d;width:100%">🗑️ সব ডেটা মুছে নতুন করে শুরু</button>`);
  const pb=$('#prestigeBtn');
  if(pb&&can)pb.onclick=()=>{
-  S.prestige++;S.taka=100;S.day=1;S.upgrades={seat:0,kettle:0,stove:0,helper:0,decor:0,cup:0};
+  S.prestige++;S.taka=100;S.day=1;Object.values(S.outlets).forEach(o=>o.upgrades=baseUpgrades());
   customers=[];playing=false;save();closeSheet();
   $('#startOverlay').style.display='flex';
   toast('👑 প্রেস্টিজ ×'+BN(S.prestige)+'! আয় বোনাস চালু');renderAll();};
@@ -687,7 +707,7 @@ $('#howBtn').onclick=()=>showModal(`<div style="font-size:40px">🍵</div><h2>�
  ১️⃣ কাস্টমারের মাথার উপরে অর্ডার দেখুন।<br>
  ২️⃣ নিচের মেনু থেকে সেই আইটেমে ট্যাপ করুন।<br>
  ৩️⃣ ধৈর্যের বার শেষ হওয়ার আগেই সার্ভ করুন — দ্রুত হলে টিপস + কম্বো!<br>
- ৪️⃣ প্রতিটা আউটলেট আলাদা করে আপগ্রেড করুন — রাস্তার টং থেকে প্রিমিয়াম ক্যাফে হবে, নতুন আউটলেট আবার টং থেকে শুরু!<br>
+ ৪️⃣ প্রতিটা আউটলেটের সবকিছু আলাদা — ধাপ, কেটলি, চুলা, বেঞ্চ, হেল্পার, সাজ, কাপ, এমনকি মেনুও। নতুন আউটলেট রাস্তার টং + বেস আপগ্রেড থেকে শুরু!<br>
  ৫️⃣ 🗺️ ম্যাপ থেকে সারা বাংলাদেশে আউটলেট খুলুন — অন্য আউটলেট নিজে নিজে আয় করবে!<br>
  ৬️⃣ বৃষ্টি, VIP, পুলিশ — ইভেন্টে সাবধান! 🚓</p>
  <button class="bigBtn" onclick="document.querySelector('#modal').hidden=true;document.querySelector('#modalBackdrop').hidden=true">বুঝেছি!</button>`);

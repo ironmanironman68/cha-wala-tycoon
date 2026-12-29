@@ -308,6 +308,11 @@ function buildShop(tier){
         win.position.set(x,2.35,-1.97);shop.add(win);
         box(shop,.06,1.52,.04,gold,x,2.35,-1.95);
       });
+      // warm lit centre panel BEHIND mama (backdrop, never in front)
+      box(shop,1.9,2.1,.06,gold,0,2.3,-2.03);
+      const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.9),
+        new THREE.MeshBasicMaterial({color:tier>=4?0xffe0ae:0xffd9a0}));
+      glow.position.set(0,2.3,-1.99);shop.add(glow);
     }
   }
   // side walls / glass
@@ -316,10 +321,15 @@ function buildShop(tier){
     const gl=box(shop,.07,3.3,2.3,glass,-3.75,1.95,-1.15),gr=box(shop,.07,3.3,2.3,glass,3.75,1.95,-1.15);
     gl.castShadow=gr.castShadow=false;
     box(shop,.14,.14,2.3,gold,-3.75,3.62,-1.15);box(shop,.14,.14,2.3,gold,3.75,3.62,-1.15);
-    if(tier===5){const gf=box(shop,7.5,3.3,.06,glass,0,1.95,.02);gf.castShadow=false;
-      box(shop,.12,3.3,.12,gold,-1.9,1.95,.02);box(shop,.12,3.3,.12,gold,1.9,1.95,.02);
-      box(shop,2.0,2.6,.1,gold,0,1.55,.05); // entrance frame hint behind counter view
-      const door=box(shop,1.8,2.5,.05,glass,0,1.5,.08);door.castShadow=false;}
+    if(tier===5){ // glass front = two SIDE panels; centre doorway stays OPEN.
+      // Never put a solid panel centre-front: it hides mama/helper (the big
+      // dark-brown block in Iron's screenshot was exactly that).
+      const doorGlass=new THREE.MeshStandardMaterial({color:0xbfe6f7,transparent:true,opacity:.13,roughness:.08,metalness:.3});
+      [-2.72,2.72].forEach(x=>{const gf=box(shop,2.05,3.3,.06,doorGlass,x,1.95,.02);gf.castShadow=false;});
+      box(shop,.12,3.3,.12,gold,-1.68,1.95,.02);box(shop,.12,3.3,.12,gold,1.68,1.95,.02);
+      box(shop,.1,3.3,.1,gold,-3.72,1.95,.02);box(shop,.1,3.3,.1,gold,3.72,1.95,.02);
+      box(shop,3.48,.14,.12,gold,0,3.55,.02); // thin lintel above open doorway
+      box(shop,2.05,.1,.1,gold,-2.72,.32,.02);box(shop,2.05,.1,.1,gold,2.72,.32,.02);}
   }
   // posts / pillars
   const postMat=tier===0?bamboo:tier===1?wood:tier===2?brick:tier===3?darkWood:gold;
@@ -395,15 +405,20 @@ function buildShop(tier){
     for(let i=0;i<4;i++)cone(shop,.16,.22,M(0xe8b45a,.8),1.25+i*.44,1.5,-.95);
   }
   if(tier>=4)box(shop,6.9,.1,.06,gold,0,1.12,-.4);
+  // counter-front inset panels + centre emblem so the front is never a blank block
+  [-2.2,0,2.2].forEach(x=>box(shop,1.7,.72,.04,tier>=3?M(0x6e5570,.85):M(0x8a5f34,.9),x,.68,-.4));
+  const emblem=cyl(shop,.3,.3,.06,tier>=3?gold:M(0x0e7a5f,.7),0,.72,-.36,24);
+  emblem.rotation.x=Math.PI/2;
+  const emblemIn=cyl(shop,.19,.19,.07,M(0xfff6e5,.6),0,.72,-.36,24);emblemIn.rotation.x=Math.PI/2;
   // stove + kettle (clay stove -> gas -> espresso machine)
   if(tier===0){
     cyl(shop,.42,.52,.42,M(0x9a5a3a,1),-1.65,1.15,-.95,12); // clay chula on crate
     box(shop,.95,.72,.95,wood,-1.65,.5,-.95);
   }else if(tier>=4){
-    box(shop,1.15,.78,.8,steel,-2.35,1.76,-1.15); // espresso machine
-    box(shop,1.0,.1,.6,M(0x2b2b33,.4,.6),-2.35,2.2,-1.15);
-    cyl(shop,.07,.07,.3,steel,-2.6,1.5,-.72,8);cyl(shop,.07,.07,.3,steel,-2.1,1.5,-.72,8);
-    sph(shop,.06,new THREE.MeshBasicMaterial({color:0xff5a4e}),-2.05,2.05,-.74);
+    box(shop,1.0,.78,.8,steel,-2.95,1.76,-1.2); // espresso machine, far left (clear of helper)
+    box(shop,.88,.1,.6,M(0x2b2b33,.4,.6),-2.95,2.2,-1.2);
+    cyl(shop,.07,.07,.3,steel,-3.15,1.5,-.78,8);cyl(shop,.07,.07,.3,steel,-2.75,1.5,-.78,8);
+    sph(shop,.06,new THREE.MeshBasicMaterial({color:0xff5a4e}),-2.6,2.05,-.8);
     cyl(shop,.4,.46,.16,M(0x3a3a3a,.6,.5),-1.65,1.42,-.95,14);
   }else{
     cyl(shop,.4,.46,.17,M(0x3a3a3a,.6,.5),-1.65,1.42,-.95,14);
@@ -502,11 +517,11 @@ function buildFurniture(tier,mat){
       box(b,.4,.44,.4,wood,-.62,.22,0);box(b,.4,.44,.4,wood,.62,.22,0);
     }else if(tier>=3){ // sofa bench
       const fab=M(tier>=4?0x4a3a72:0x6e4a5a,.95);
-      box(b,1.9,.34,.62,fab,0,.42,0);
-      box(b,1.9,.62,.18,fab,0,.78,.3);
-      box(b,.24,.5,.62,fab,-.95,.62,0);box(b,.24,.5,.62,fab,.95,.62,0);
-      box(b,.55,.16,.5,M(0xf5a623,.95),-.45,.66,.05);
-      box(b,.55,.16,.5,M(0x14957a,.95),.45,.66,.05);
+      box(b,1.9,.3,.62,fab,0,.4,0);
+      box(b,1.9,.42,.16,fab,0,.66,.3); // low back: never hides customers
+      box(b,.24,.42,.62,fab,-.95,.56,0);box(b,.24,.42,.62,fab,.95,.56,0);
+      box(b,.55,.14,.5,M(0xf5a623,.95),-.45,.6,.05);
+      box(b,.55,.14,.5,M(0x14957a,.95),.45,.6,.05);
     }else{
       box(b,1.8,.1,.44,wood,0,.48,0);
       box(b,1.8,.34,.07,wood,0,.82,.24);
@@ -540,10 +555,10 @@ function buildFurniture(tier,mat){
       [[-.21,-.19],[.21,-.19],[-.21,.19],[.21,.19]].forEach(([lx,lz])=>box(c,.07,.47,.07,darkWood,lx,.24,lz));
     }
   }
-  bench(-2.5,2.75,.1);bench(2.5,2.75,-.1);bench(0,3.85,0);
+  bench(-2.7,3.05,.12);bench(2.7,3.05,-.12); // no centre bench blocking the view
   table(-2.5,1.85);table(2.5,1.85);
-  if(tier>=2){table(0,2.95);chair(-3.6,1.85,1.2);chair(3.6,1.85,-1.2);}
-  if(tier>=4){chair(-1.15,2.95,.5);chair(1.15,2.95,-.5);}
+  if(tier>=2){chair(-3.6,1.85,1.2);chair(3.6,1.85,-1.2);}
+  if(tier>=4){chair(-1.35,3.15,.5);chair(1.35,3.15,-.5);}
 }
 
 /* ---------- Characters (realistic proportions) ---------- */
@@ -671,7 +686,7 @@ function makePerson(o){
   return g;
 }
 let chaWala=makePerson({type:'panjabi',skin:0xa8703f,cloth:0x0e7a5f,cloth2:0x2e7d6b,hair:0x241812,beard:true,gamcha:true});
-chaWala.position.set(.55,0,-1.6);scene.add(chaWala);
+chaWala.position.set(.35,0,-1.58);scene.add(chaWala);
 const pourKettle=new THREE.Group();
 sph(pourKettle,.19,M(0xc7ccd1,.3,.85),0,0,0,.88);
 const pkSpout=cyl(pourKettle,.028,.055,.28,M(0x9aa1a8,.35,.85),-.22,.11,0,8);pkSpout.rotation.z=1.0;
@@ -681,7 +696,7 @@ let helper=null;
 function setHelper(on){
   if(on&&!helper){
     helper=makePerson({type:'kid',skin:0xb07a45,cloth:0xf08a1d,cloth2:0x2a5aa8,hair:0x1d1512,cap:true,capColor:0xe5484d});
-    helper.position.set(-2.2,0,-1.52);helper.scale.setScalar(.82);
+    helper.position.set(-2.05,0,-1.45);helper.scale.setScalar(.82);
     cyl(helper.userData.armL,.29,.29,.035,M(0xc7ccd1,.3,.85),0,-.68,.18,16);
     cyl(helper.userData.armL,.075,.055,.12,M(0xffffff,.25),-.11,-.6,.18,10);
     cyl(helper.userData.armL,.075,.055,.12,M(0xffffff,.25),.11,-.6,.18,10);
