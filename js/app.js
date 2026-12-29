@@ -26,7 +26,63 @@ const MENU=[
  {id:'coffee',name:'কফি',    icon:COFFEE_ICON, price:40, unlockDay:7, unlockLevel:3},
  {id:'cake', name:'কেক',     icon:'🍰', price:50, unlockDay:9, unlockLevel:4},
  {id:'malai',name:'মালাই চা',icon:MALAI_ICON, price:60, unlockDay:12, unlockLevel:5},
+ {id:'special',name:'স্পেশাল চা',icon:teaGlass('#a85a18','#ffd98a','<circle cx="24" cy="17" r="3" fill="#fff3d6"/>'),price:85,unlockDay:1,unlockLevel:1,special:true},
 ];
+/* ---------- Fun mechanics data (v9) ---------- */
+const INGREDIENTS=[
+ {id:'milk',name:'দুধ',icon:'🥛',base:6},
+ {id:'sugar',name:'চিনি',icon:'🍬',base:4},
+ {id:'leaf',name:'চা পাতা',icon:'🍃',base:5},
+];
+const ITEM_STOCK={rong:{leaf:1,sugar:1},dudh:{leaf:1,milk:1,sugar:1},lebu:{leaf:1,sugar:1},
+ ada:{leaf:1,sugar:1},coffee:{milk:1,sugar:1},malai:{leaf:1,milk:2,sugar:1},
+ special:{leaf:1,milk:1,sugar:1},biscuit:{},singara:{},bon:{},cake:{sugar:1}};
+const RECIPES=[
+ {id:'gur',name:'গুড়ের চা',icon:teaGlass('#8a4a12','#e8a33c'),price:75,combo:['rong','dudh'],clue:'রং চা + দুধ চা',desc:'গুড়ের মিষ্টি ঘ্রাণ'},
+ {id:'mint',name:'পুদিনা চা',icon:teaGlass('#3f9e5f','#bfe9c9','<path d="M18 16c-3-4-1-7 3-7 0 4-1 6-3 7Z" fill="#2e9e5b"/>'),price:80,combo:['lebu','rong'],clue:'লেবু চা + রং চা',desc:'ঠান্ডা-তাজা পুদিনা'},
+ {id:'masala',name:'মাসালা চা',icon:teaGlass('#b85c14','#ffb52e','<circle cx="20" cy="17" r="2.4" fill="#7a3b12"/><circle cx="28" cy="16" r="2.4" fill="#c0392b"/>'),price:95,combo:['ada','dudh'],clue:'আদা চা + দুধ চা',desc:'মসলার ঝাঁজ, শীতের সেরা'},
+ {id:'choco',name:'চকলেট চা',icon:teaGlass('#5d3410','#a8703f','<rect x="19" y="13" width="10" height="6" rx="2" fill="#3a1e08"/>'),price:130,combo:['coffee','malai'],clue:'কফি + মালাই চা',desc:'প্রিমিয়াম চকলেট-মালাই'},
+];
+const STORIES=[
+ {id:'exam',type:'student',tag:'📚 পরীক্ষার্থী',want:['ada','coffee','dudh'],bonus:.45,patience:.85,
+  line:'পরীক্ষার আগে কড়া চা চাই!'},
+ {id:'tired',type:'rickshaw',tag:'🛺 ক্লান্ত রিকশাওয়ালা',want:['rong','dudh'],bonus:.4,patience:1.05,
+  line:'সারাদিন রিকশা চালিয়ে ক্লান্ত…'},
+ {id:'couple',type:'saree',tag:'💑 ডেটে এসেছে',want:['malai','cake','dudh'],bonus:.5,patience:1.25,
+  line:'দুজনের স্পেশাল মুহূর্ত!'},
+ {id:'poet',type:'old',tag:'✍️ কবি স্যার',want:['rong','lebu'],bonus:.45,patience:1.15,
+  line:'চা খেয়ে কবিতা লিখবেন।'},
+];
+const REGULARS=[
+ {name:'রফিক মামা',type:'panjabi',want:['dudh','rong']},
+ {name:'শিউলি আপা',type:'saree',want:['lebu','malai','dudh']},
+ {name:'তানভীর',type:'student',want:['coffee','ada','dudh']},
+ {name:'জসিম ভাই',type:'rickshaw',want:['rong','singara']},
+ {name:'কবি স্যার',type:'old',want:['rong','lebu']},
+];
+const MISSIONS=[
+ {id:'m1',name:'মোট ১০ জনকে সার্ভ করুন',target:10,now:()=>S.stats.served,reward:200},
+ {id:'m2',name:'১ বার পারফেক্ট ঢালুন ✨',target:1,now:()=>S.fun.perfect,reward:300},
+ {id:'m3',name:'১টি ডেলিভারি প্যাক করুন 📱',target:1,now:()=>S.fun.deliveries,reward:350},
+ {id:'m4',name:'🔥 ×৮ কম্বো করুন',target:8,now:()=>S.stats.bestCombo,reward:450},
+ {id:'m5',name:'১টি স্পেশাল রেসিপি বানান 🧪',target:1,now:()=>Object.keys(S.fun.recipes).length,reward:500},
+ {id:'m6',name:'মোট ৭৫ জনকে সার্ভ করুন',target:75,now:()=>S.stats.served,reward:700},
+ {id:'m7',name:'৫ বার পারফেক্ট ঢালুন ✨',target:5,now:()=>S.fun.perfect,reward:900},
+ {id:'m8',name:'৫টি ডেলিভারি সম্পূর্ণ করুন 📱',target:5,now:()=>S.fun.deliveries,reward:1100},
+ {id:'m9',name:'৩ বার ফিভার মোড চালু করুন 🔥',target:3,now:()=>S.fun.feverCount,reward:1400},
+ {id:'m10',name:'মোট ২৫০ জনকে সার্ভ করুন',target:250,now:()=>S.stats.served,reward:2500},
+];
+const DAY_MODES={
+ discount:{name:'🏷️ ছাড়ের দিন',desc:'দাম −১০%, কিন্তু কাস্টমার অনেক বেশি!',price:.9,spawn:.62,patience:1,target:.9},
+ premium:{name:'👑 প্রিমিয়াম দিন',desc:'দাম +২০%, কাস্টমার একটু অধৈর্য।',price:1.2,spawn:1.15,patience:.88,target:1.1},
+ festival:{name:'🎉 উৎসবের দিন',desc:'গোল্ডেন অর্ডার, গল্পের কাস্টমার আর স্পেশাল বেশি!',price:1.05,spawn:.85,patience:1.05,target:1.05},
+};
+const WEATHERS={
+ sunny:{name:'☀️ রোদেলা',desc:'সব আইটেমের স্বাভাবিক চাহিদা।',spawn:1,patience:1},
+ rainy:{name:'🌧️ বৃষ্টির দিন',desc:'চায়ের চাহিদা বেশি, কাস্টমারও বেশি!',spawn:.8,patience:1.05},
+ cold:{name:'🥶 ঠান্ডা দিন',desc:'আদা চা আর কফির চাহিদা তুঙ্গে!',spawn:.95,patience:1.05},
+ hot:{name:'🥵 গরম দিন',desc:'লেবু চা সবাই চাইবে!',spawn:1,patience:.92},
+};
 const REGIONS=[
  {id:'dhaka',   name:'ঢাকা',       x:50.2,y:47.4,side:'l',cost:0,     mult:1,   desc:'রাজধানীর আড্ডা, কাস্টমার সবচেয়ে বেশি!'},
  {id:'mymensingh',name:'ময়মনসিংহ',x:50,y:32,side:'l',cost:2500,  mult:1.15,desc:'ব্রহ্মপুত্রের পাড়ে চায়ের আড্ডা।'},
@@ -98,7 +154,10 @@ function defaultSave(){return{
  outlets:{dhaka:{level:1,upgrades:baseUpgrades()}}, currentOutlet:'dhaka',
  achievements:{}, goalDay:0, goalsClaimed:{},
  stats:{served:0,totalEarned:0,bestCombo:0,bestDay:0,daysPlayed:0},
+ fun:{stock:{milk:30,sugar:30,leaf:30},recipes:{},activeRecipe:null,regulars:{},
+  mission:0,perfect:0,deliveries:0,feverCount:0,lastSpinDay:0,emergencyDay:0,seen:{}},
 };}
+function defaultFun(){return defaultSave().fun;}
 let S;
 try{S=Object.assign(defaultSave(),JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){S=defaultSave();}
 const legacyUpgrades=Object.assign(baseUpgrades(),S.upgrades||{});
@@ -129,6 +188,13 @@ if(!S.perOutletUpgradesV){
  S.perOutletUpgradesV=1;
 }
 delete S.upgrades;
+/* v9 fun mechanics: additive only — old saves gain stock/recipes/etc. */
+S.fun=Object.assign(defaultFun(),S.fun||{});
+S.fun.stock=Object.assign({milk:30,sugar:30,leaf:30},S.fun.stock||{});
+INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(Math.round(S.fun.stock[i.id])||0,0,999));
+S.fun.recipes=S.fun.recipes||{};S.fun.regulars=S.fun.regulars||{};S.fun.seen=S.fun.seen||{};
+['mission','perfect','deliveries','feverCount','lastSpinDay','emergencyDay'].forEach(k=>S.fun[k]=Math.max(0,Math.round(S.fun[k])||0));
+if(S.fun.activeRecipe&&!S.fun.recipes[S.fun.activeRecipe])S.fun.activeRecipe=null;
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
 
 /* ---------- Derived ---------- */
@@ -145,10 +211,24 @@ function bestOutletTier(s){return Math.max(0,...Object.values(s.outlets).map(o=>
 function tierSign(id){const r=REGIONS.find(x=>x.id===(id||S.currentOutlet))||REGIONS[0];
  return r.name+' • '+TIERS[outletTier(r.id)].sign;}
 function seats(id){return 3+outletUpgrades(id).seat+(outletLevel(id)>=3?1:0);}
+let dayMode='festival',dayWeather='sunny';
+function modeDef(){return DAY_MODES[dayMode]||DAY_MODES.festival;}
+function weatherDef(){return WEATHERS[dayWeather]||WEATHERS.sunny;}
 function priceMult(id){const r=REGIONS.find(x=>x.id===(id||S.currentOutlet))||REGIONS[0],u=outletUpgrades(id);
- return r.mult*(1+u.kettle*.05+u.cup*.04)*(1+S.prestige*.25)*(1+(outletLevel(id)-1)*.12);}
-function patienceBase(){return 16*(1+curUp().stove*.08);}
-function dayTarget(){return Math.round((250+S.day*90)*region().mult*(1+S.prestige*.2));}
+ const mode=(!id||id===S.currentOutlet)?modeDef().price:1;
+ return r.mult*(1+u.kettle*.05+u.cup*.04)*(1+S.prestige*.25)*(1+(outletLevel(id)-1)*.12)*mode;}
+function patienceBase(){return 16*(1+curUp().stove*.08)*modeDef().patience*weatherDef().patience;}
+function dayTarget(){return Math.round((250+S.day*90)*region().mult*(1+S.prestige*.2)*modeDef().target);}
+function stockPrice(ing){/* market price changes daily (deterministic per day) */
+ const seed=Math.sin(S.day*127.1+ing.id.length*311.7)*10000,frac=seed-Math.floor(seed);
+ return Math.max(2,Math.round(ing.base*(0.7+frac*0.9)));}
+function activeRecipe(){return RECIPES.find(r=>r.id===S.fun.activeRecipe)||null;}
+function itemPrice(item){return item.id==='special'&&activeRecipe()?activeRecipe().price:item.price;}
+function canAffordStock(itemId){const need=ITEM_STOCK[itemId]||{};
+ return Object.entries(need).every(([k,v])=>(S.fun.stock[k]||0)>=v);}
+function consumeStock(itemId){const need=ITEM_STOCK[itemId]||{};
+ Object.entries(need).forEach(([k,v])=>S.fun.stock[k]=Math.max(0,(S.fun.stock[k]||0)-v));}
+function stockLow(){return INGREDIENTS.some(i=>S.fun.stock[i.id]<=5);}
 function upgradeCost(u,id){return Math.round(u.base*Math.pow(1.65,outletUpgrades(id)[u.id]));}
 function outletUpgradeCost(id){if(outletLevel(id)>=MAX_OUTLET_LEVEL)return 0;
  return Math.round(600*Math.pow(1.9,outletLevel(id))*(REGIONS.find(r=>r.id===id).mult));}
@@ -162,6 +242,9 @@ let playing=false, timeLeft=0, dayEarned=0, combo=0, customers=[], nextId=1,
     spawnTimer=0, helperTimer=0, eventTimer=0, activeEvent=null, eventTimeLeft=0,
     policeTimeLeft=0, lastTick=0, servedToday=0, bestComboToday=0;
 const DAY_LEN=75;
+/* v9 fun state */
+let feverMeter=0,feverTime=0,delivery=null,deliveryTimer=16,packing=false,
+    pourPending=null,goldenGuarantee=false,craftSel=[];
 
 function toast(msg,ms=2200){const t=$('#toast');t.textContent=msg;t.hidden=false;
  clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,ms);}
@@ -185,7 +268,9 @@ function renderHeader(){
  $('#targetLabel').textContent='লক্ষ্য ৳'+BN(dayTarget());
  $('#earnLabel').textContent='আয় ৳'+BN(Math.floor(dayEarned));
  $('#timeLabel').textContent='⏰ '+BN(Math.max(0,Math.ceil(timeLeft)));
- $('#comboLabel').textContent=combo>=2?'🔥 কম্বো ×'+BN(combo):'';
+ $('#comboLabel').textContent=feverTime>0?'🔥🔥 ফিভার ×২! ('+BN(Math.ceil(feverTime))+')'
+  :combo>=2?'🔥 কম্বো ×'+BN(combo):'';
+ updateFunBar();
  $('#earnProgress').style.width=clamp(dayEarned/dayTarget()*100,0,100)+'%';
  $('#dayProgress').style.transform='scaleX('+clamp(timeLeft/DAY_LEN,0,1)+')';
 }
@@ -206,12 +291,13 @@ function unlocked(item,id){return outletLevel(id)>=(item.unlockLevel||1);}
 function renderMenu(){
  const needed=new Set();
  customers.forEach(c=>{if(!c.leaving)c.order.forEach(o=>{if(!o.done)needed.add(o.id);});});
- $('#menu').innerHTML=MENU.map(m=>{
-  const un=unlocked(m);
-  return `<button class="menuItem ${un?'':'locked'} ${needed.has(m.id)?'needed':''}" data-item="${m.id}">
-   ${un?'':'<span class="lockTag">🔒</span>'}
+ $('#menu').innerHTML=MENU.filter(m=>!m.special).map(m=>{
+  const un=unlocked(m),noStock=un&&!canAffordStock(m.id);
+  const packNext=packing&&delivery&&delivery.seq[delivery.idx]===m.id;
+  return `<button class="menuItem ${un?'':'locked'} ${needed.has(m.id)?'needed':''} ${noStock?'noStock':''} ${packNext?'packNext':''}" data-item="${m.id}">
+   ${un?(noStock?'<span class="lockTag">📦⚠️</span>':''):'<span class="lockTag">🔒</span>'}
    <span class="ic">${m.icon}</span><span class="nm">${m.name}</span>
-   <span class="pr">${un?'৳'+BN(Math.round(m.price*priceMult())):'আউটলেট Lv.'+BN(m.unlockLevel||1)}</span></button>`;
+   <span class="pr">${un?(noStock?'স্টক নেই!':'৳'+BN(Math.round(itemPrice(m)*priceMult()))):'আউটলেট Lv.'+BN(m.unlockLevel||1)}</span></button>`;
  }).join('');
  document.querySelectorAll('.menuItem').forEach(b=>b.onclick=()=>serveItem(b.dataset.item));
 }
@@ -367,8 +453,9 @@ function renderCustomers(){
  $('#customers').innerHTML=customers.map(c=>{
   const pct=clamp(c.patience/c.maxPatience*100,0,100),mood=moodOf(c);
   c.moodShown=mood;
-  return `<div class="customer ${c.vip?'vip':''} mood-${mood} ${c.fresh?'fresh':''}" data-id="${c.id}">
-   <div class="order">${c.order.map(o=>`<span class="${o.done?'done':''}">${MENU.find(m=>m.id===o.id).icon}</span>`).join('')}</div>
+  return `<div class="customer ${c.vip?'vip':''} ${c.golden?'golden':''} mood-${mood} ${c.fresh?'fresh':''}" data-id="${c.id}">
+   ${c.tag?`<div class="storyTag">${c.tag}</div>`:''}
+   <div class="order">${c.golden?'<span class="goldStar">✨</span>':''}${c.order.map(o=>`<span class="${o.done?'done':''}">${o.id==='special'&&activeRecipe()?activeRecipe().icon:MENU.find(m=>m.id===o.id).icon}</span>`).join('')}</div>
    <div class="charWrap">${charSVG(c)}</div>
    <div class="patience ${pct<30?'low':''}"><i style="width:${pct}%"></i></div></div>`;
  }).join('');
@@ -382,25 +469,209 @@ function floater(text,x,y,color){
 }
 function renderAll(){renderHeader();renderScene();renderMenu();renderCustomers();}
 
+/* ---------- v9 fun UI: fun bar, pour overlay, delivery card ---------- */
+(function buildFunUI(){
+ const bar=document.createElement('div');bar.id='funBar';
+ bar.innerHTML=`<button id="funStockBtn" title="বাজার ও রেসিপি">📦 <span id="funStock"></span></button>
+  <div id="feverWrap" title="ফিভার মিটার"><span>🔥</span><div id="feverBar"><i id="feverFill"></i></div></div>
+  <button id="funSpecialBtn" hidden></button>
+  <button id="funMarketBtn">🧪 রেসিপি</button>`;
+ const scene=$('#scene');scene.parentNode.insertBefore(bar,scene);
+ const pour=document.createElement('div');pour.id='pourOverlay';pour.hidden=true;
+ pour.innerHTML=`<div class="pourCard"><h3>✨ গোল্ডেন অর্ডার!</h3>
+  <p>মার্কারটা <b>সোনালি জায়গায়</b> থাকতে ট্যাপ করুন — পারফেক্ট ঢাললে বড় টিপস!</p>
+  <div id="pourTrack"><div class="pourGood"></div><div class="pourPerfect"></div><div id="pourMarker"></div></div>
+  <button id="pourBtn" class="bigBtn">🫖 ঢালুন!</button></div>`;
+ document.body.appendChild(pour);
+ const del=document.createElement('div');del.id='deliveryCard';del.hidden=true;
+ scene.appendChild(del);
+ $('#funStockBtn').onclick=()=>funPanel();
+ $('#funMarketBtn').onclick=()=>funPanel();
+ $('#funSpecialBtn').onclick=()=>serveItem('special');
+ $('#pourBtn').onclick=resolvePour;
+ pour.onclick=e=>{if(e.target===pour)resolvePour();};
+})();
+function updateFunBar(){
+ const st=$('#funStock');if(!st)return;
+ st.textContent=INGREDIENTS.map(i=>i.icon+BN(S.fun.stock[i.id])).join(' ');
+ $('#funStockBtn').classList.toggle('low',stockLow());
+ const fill=$('#feverFill');
+ fill.style.width=(feverTime>0?100:clamp(feverMeter,0,100))+'%';
+ document.body.classList.toggle('fever',feverTime>0);
+ const sb=$('#funSpecialBtn'),rec=activeRecipe();
+ const sp=MENU.find(m=>m.id==='special');
+ if(rec){sp.icon=rec.icon;sp.name=rec.name;sp.price=rec.price;}
+ if(rec){sb.hidden=false;
+  sb.innerHTML=rec.icon+' '+rec.name+' ৳'+BN(Math.round(rec.price*priceMult()));
+  sb.classList.toggle('needed',customers.some(c=>!c.leaving&&c.order.some(o=>o.id==='special'&&!o.done)));
+  sb.classList.toggle('noStock',!canAffordStock('special'));
+ }else sb.hidden=true;
+}
+function gainFever(amount){
+ if(feverTime>0)return;
+ feverMeter=clamp(feverMeter+amount,0,100);
+ if(feverMeter>=100){feverMeter=0;feverTime=12;S.fun.feverCount++;
+  toast('🔥🔥 ফিভার মোড! ১২ সেকেন্ড সব আয় ×২!',3000);
+  [660,880,1100,1320].forEach((f,i)=>setTimeout(()=>beep(f,.14,'triangle',.08),i*90));save();}
+ updateFunBar();
+}
+function missionCheck(){
+ const m=MISSIONS[S.fun.mission];
+ if(m&&m.now()>=m.target&&!S.fun.seen['missionToast'+S.fun.mission]){
+  S.fun.seen['missionToast'+S.fun.mission]=1;
+  toast('🎯 মিশন পূরণ! লক্ষ্য প্যানেল থেকে পুরস্কার নিন',3200);save();}
+}
+function renderDelivery(){
+ const card=$('#deliveryCard');
+ if(!delivery){card.hidden=true;return;}
+ card.hidden=false;
+ card.classList.toggle('packing',packing);
+ card.innerHTML=`<div class="delHead">📱 ডেলিভারি অর্ডার <b>৳${BN(delivery.reward)}</b>
+   <span class="delTime">⏰ ${BN(Math.max(0,Math.ceil(delivery.time)))}</span></div>
+  <div class="delSeq">${delivery.seq.map((id,i)=>{
+   const m=MENU.find(x=>x.id===id);
+   return `<span class="${i<delivery.idx?'done':i===delivery.idx?'next':''}">${m.icon}</span>${i<delivery.seq.length-1?'<i>➜</i>':''}`;}).join('')}</div>
+  <div class="delBtns">${packing
+   ?'<span class="delHint">ক্রম অনুযায়ী মেনুতে ট্যাপ করুন!</span><button id="delCancel">বাতিল</button>'
+   :'<button id="delPack" class="buyBtn">📦 প্যাক করুন</button><button id="delCancel">বাদ দিন</button>'}</div>`;
+ const pack=$('#delPack'),cancel=$('#delCancel');
+ if(pack)pack.onclick=()=>{packing=true;
+  if(!S.fun.seen.delivery){S.fun.seen.delivery=1;toast('📱 আইকনগুলোর ক্রম অনুযায়ী ট্যাপ করুন — ভুল হলে আবার শুরু!',3400);save();}
+  renderDelivery();renderMenu();};
+ if(cancel)cancel.onclick=()=>{delivery=null;packing=false;deliveryTimer=rand(22,34);
+  renderDelivery();renderMenu();toast('ডেলিভারি বাদ দেওয়া হলো');};
+}
+function createDelivery(){
+ const avail=MENU.filter(m=>unlocked(m)&&!m.special);
+ if(avail.length<2)return;
+ const seq=[];while(seq.length<3){const id=pick(avail).id;
+  if(seq[seq.length-1]!==id)seq.push(id);}
+ const base=seq.reduce((s,id)=>s+MENU.find(m=>m.id===id).price,0)*priceMult();
+ delivery={seq,idx:0,time:24,reward:Math.round(base*1.8+80)};
+ packing=false;renderDelivery();
+ toast('📱 ফোনে ডেলিভারি অর্ডার এসেছে! বোনাসসহ ৳'+BN(delivery.reward),3000);
+ beep(990,.12,'triangle',.07);setTimeout(()=>beep(990,.12,'triangle',.07),180);
+}
+function packItem(itemId){
+ if(!delivery)return;
+ if(itemId!==delivery.seq[delivery.idx]){
+  delivery.idx=0;delivery.time=Math.max(3,delivery.time-2);
+  beep(190,.14,'square',.06);toast('❌ ভুল ক্রম! আবার শুরু থেকে প্যাক করুন');
+  const card=$('#deliveryCard');card.classList.remove('shake');void card.offsetWidth;card.classList.add('shake');
+  renderDelivery();renderMenu();return;}
+ if(!canAffordStock(itemId)){stockBlocked(itemId);return;}
+ consumeStock(itemId);delivery.idx++;beep(760+delivery.idx*120,.09);
+ if(delivery.idx>=delivery.seq.length){
+  const total=Math.round(delivery.reward*(feverTime>0?2:1));
+  dayEarned+=total;S.taka+=total;S.stats.totalEarned+=total;S.fun.deliveries++;
+  gainFever(18);delivery=null;packing=false;deliveryTimer=rand(26,40);
+  toast('📦 ডেলিভারি সম্পূর্ণ! +৳'+BN(total),3200);
+  [880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,.13),i*90));
+  missionCheck();save();renderDelivery();renderAll();return;}
+ renderDelivery();renderMenu();updateFunBar();
+}
+function stockBlocked(itemId){
+ const need=ITEM_STOCK[itemId]||{};
+ const missing=INGREDIENTS.filter(i=>(need[i.id]||0)>(S.fun.stock[i.id]||0));
+ toast('📦⚠️ স্টক শেষ: '+missing.map(i=>i.icon+i.name).join(', ')+' — 📦 বাজার থেকে কিনুন!',3400);
+ beep(220,.14,'square',.06);
+ const b=$('#funStockBtn');b.classList.remove('pulse');void b.offsetWidth;b.classList.add('pulse');
+ updateFunBar();
+}
+/* Golden pour timing mini-game */
+function openPour(itemId,customerId){
+ pourPending={itemId,customerId,start:performance.now()};
+ $('#pourOverlay').hidden=false;
+ if(!S.fun.seen.pour){S.fun.seen.pour=1;save();}
+}
+function pourPos(){
+ if(!pourPending)return 0;
+ const t=((performance.now()-pourPending.start)%1100)/1100;
+ return t<.5?t*200:(1-t)*200; /* 0..100..0 triangle */
+}
+function resolvePour(){
+ if(!pourPending)return;
+ const pos=pourPos(),{itemId,customerId}=pourPending;
+ pourPending=null;$('#pourOverlay').hidden=true;
+ const quality=(pos>=45&&pos<=55)?'perfect':(pos>=32&&pos<=68)?'good':'spill';
+ doServe(itemId,false,quality,customerId);
+}
+
 /* ---------- Gameplay ---------- */
+function pickOrderItem(avail){
+ const weights=avail.map(m=>{
+  let w=1;
+  if(dayWeather==='rainy'&&['rong','dudh','ada','lebu','malai'].includes(m.id))w=2.2;
+  if(dayWeather==='cold'&&['ada','coffee'].includes(m.id))w=3;
+  if(dayWeather==='hot'&&m.id==='lebu')w=3.2;
+  if(activeEvent==='rain'&&['rong','dudh','ada'].includes(m.id))w*=1.8;
+  return w;});
+ let r=Math.random()*weights.reduce((a,b)=>a+b,0);
+ for(let i=0;i<avail.length;i++){r-=weights[i];if(r<=0)return avail[i].id;}
+ return avail[avail.length-1].id;
+}
 function spawnCustomer(vip=false){
  if(customers.length>=seats())return;
- const avail=MENU.filter(unlocked);
+ const avail=MENU.filter(m=>unlocked(m)&&!m.special);
+ const festival=dayMode==='festival';
+ /* story / regular customers */
+ let story=null,regular=null;
+ if(!vip&&Math.random()<(festival?.22:.16))regular=pick(REGULARS);
+ else if(!vip&&Math.random()<(festival?.42:.3))story=pick(STORIES);
+ const type=vip?'vip':regular?regular.type:story?story.type:pick(CHAR_TYPES);
  const n=1+(Math.random()<.45?1:0)+(S.day>=6&&Math.random()<.3?1:0);
- const order=[];for(let i=0;i<n;i++)order.push({id:pick(avail).id,done:false});
- const pat=patienceBase()*rand(.85,1.15)*(vip?1.3:1);
- const type=vip?'vip':pick(CHAR_TYPES);
- customers.push({id:nextId++,type,skin:pick(SKINS),hair:pick(HAIRS),
+ const order=[];for(let i=0;i<n;i++)order.push({id:pickOrderItem(avail),done:false});
+ const want=(regular||story||{}).want;
+ if(want){const pref=want.filter(id=>avail.some(m=>m.id===id));
+  if(pref.length)order[0].id=pick(pref);}
+ /* special recipe order */
+ const rec=activeRecipe();
+ if(rec&&!vip&&Math.random()<(festival?.24:.15))order[order.length-1].id='special';
+ const golden=!vip&&(goldenGuarantee||Math.random()<(festival?.22:.13));
+ if(golden)goldenGuarantee=false;
+ const pat=patienceBase()*rand(.85,1.15)*(vip?1.3:1)*(story?story.patience:1);
+ const regLevel=regular?clamp(Math.floor((S.fun.regulars[regular.name]||0)/3)+1,1,5):0;
+ const tag=regular?'⭐ '+regular.name+' Lv.'+BN(regLevel):story?story.tag:'';
+ const c={id:nextId++,type,skin:pick(SKINS),hair:pick(HAIRS),
   cloth:pick(CLOTHS[type]),cloth2:pick(CLOTHS2[type]),variant:Math.floor(rand(0,4)),
-  order,patience:pat,maxPatience:pat,vip,fresh:true,leaving:null,moodShown:'neutral'});
- renderCustomers();renderMenu();
+  order,patience:pat,maxPatience:pat,vip,fresh:true,leaving:null,moodShown:'neutral',
+  golden,goldenDone:false,bonusPct:0,story:story?story.id:null,
+  regular:regular?regular.name:null,regLevel,tag};
+ customers.push(c);
+ if(golden&&!S.fun.seen.pour)toast('✨ গোল্ডেন অর্ডার! আইটেমে ট্যাপ করে পারফেক্ট ঢালুন!',3400);
+ else if(regular)toast('⭐ নিয়মিত কাস্টমার '+regular.name+' এসেছেন (Lv.'+BN(regLevel)+')',2400);
+ else if(story&&Math.random()<.5)toast(story.tag+': '+story.line,2600);
+ renderCustomers();renderMenu();updateFunBar();
 }
 function serveItem(itemId,byHelper=false){
- if(!playing)return;
+ if(!playing||pourPending)return;
+ if(packing&&delivery&&!byHelper){packItem(itemId);return;}
  const item=MENU.find(m=>m.id===itemId);
+ if(itemId==='special'&&!activeRecipe()){toast('🧪 আগে রেসিপি বানান — 🧪 বোতামে যান');funPanel();return;}
  if(!unlocked(item)){toast('🔒 '+item.name+' এই আউটলেটে আনলক হবে Lv.'+BN(item.unlockLevel||1)+'-এ');return;}
  const c=customers.find(c=>!c.leaving&&c.order.some(o=>o.id===itemId&&!o.done));
  if(!c){if(!byHelper){combo=0;beep(180,.08,'square',.04);renderHeader();}return;}
+ if(c.golden&&!c.goldenDone&&!byHelper){openPour(itemId,c.id);return;}
+ doServe(itemId,byHelper,null,c.id);
+}
+function doServe(itemId,byHelper=false,quality=null,customerId=null){
+ if(!playing)return;
+ const item=MENU.find(m=>m.id===itemId);
+ const c=customers.find(x=>x.id===customerId&&!x.leaving&&x.order.some(o=>o.id===itemId&&!o.done))
+  ||customers.find(x=>!x.leaving&&x.order.some(o=>o.id===itemId&&!o.done));
+ if(!c)return;
+ if(!canAffordStock(itemId)){if(!byHelper)stockBlocked(itemId);renderMenu();updateFunBar();return;}
+ consumeStock(itemId);
+ if(c.golden&&!c.goldenDone){
+  c.goldenDone=true;
+  if(quality==='perfect'){c.bonusPct+=.6;S.fun.perfect++;gainFever(35);
+   toast('✨ পারফেক্ট ঢালা! বড় টিপস আসছে!',2600);
+   [1046,1318,1568].forEach((f,i)=>setTimeout(()=>beep(f,.13),i*80));missionCheck();}
+  else if(quality==='good'){c.bonusPct+=.15;gainFever(10);toast('👍 ভালো ঢালা! +বোনাস');}
+  else if(quality==='spill'){const fine=Math.min(S.taka,15);S.taka-=fine;combo=0;
+   toast('💦 একটু পড়ে গেল! −৳'+BN(Math.round(fine)));beep(240,.15,'square',.05);}
+  save();
+ }
  c.order.find(o=>o.id===itemId&&!o.done).done=true;
  const actor=$(byHelper?'#helper':'#chaWala');
  actor.classList.remove('serving');void actor.offsetWidth;actor.classList.add('serving');
@@ -408,35 +679,69 @@ function serveItem(itemId,byHelper=false){
  beep(660+combo*30,.08);
  if(window.Game3D&&Game3D.active)Game3D.serveFx(c.id,itemId,byHelper);
  if(c.order.every(o=>o.done))completeCustomer(c);
- else{renderCustomers();renderMenu();}
+ else{renderCustomers();renderMenu();updateFunBar();}
 }
 function completeCustomer(c){
- const base=c.order.reduce((sum,o)=>sum+MENU.find(m=>m.id===o.id).price,0)*priceMult();
+ const base=c.order.reduce((sum,o)=>sum+itemPrice(MENU.find(m=>m.id===o.id)),0)*priceMult();
  const patienceRatio=c.patience/c.maxPatience;
  combo++;bestComboToday=Math.max(bestComboToday,combo);
  S.stats.bestCombo=Math.max(S.stats.bestCombo,combo);
  const tip=base*(patienceRatio*.35)*(1+curUp().decor*.1)*(c.vip?2.5:1);
  const comboBonus=combo>=3?base*.05*(combo-2):0;
- const total=Math.round(base+tip+comboBonus);
+ /* story / regular / golden bonuses */
+ let storyBonus=0;
+ const story=STORIES.find(s=>s.id===c.story);
+ if(story&&(patienceRatio>.4||combo>=3))storyBonus=base*story.bonus;
+ if(c.regular){
+  storyBonus+=base*(.12+c.regLevel*.08);
+  S.fun.regulars[c.regular]=(S.fun.regulars[c.regular]||0)+1;
+  const newLv=clamp(Math.floor(S.fun.regulars[c.regular]/3)+1,1,5);
+  if(newLv>c.regLevel)toast('⭐ '+c.regular+' এখন Lv.'+BN(newLv)+' নিয়মিত কাস্টমার! বোনাস বাড়ল',3000);
+ }
+ const goldenBonus=base*(c.bonusPct||0);
+ const feverMult=feverTime>0?2:1;
+ const total=Math.round((base+tip+comboBonus+storyBonus+goldenBonus)*feverMult);
  dayEarned+=total;S.taka+=total;S.stats.served++;S.stats.totalEarned+=total;servedToday++;
+ gainFever(11+(patienceRatio>.7?6:0)+(story||c.regular?8:0));
  c.leaving='happy';
  if(window.Game3D&&Game3D.active)Game3D.completeFx(c.id);
- setTimeout(()=>{customers=customers.filter(x=>x.id!==c.id);renderCustomers();renderMenu();},520);
+ setTimeout(()=>{customers=customers.filter(x=>x.id!==c.id);renderCustomers();renderMenu();updateFunBar();},520);
  const scene=$('#scene').getBoundingClientRect();
- floater('+৳'+BN(total)+(tip>base*.15?' 💸টিপস':''),scene.width/2+rand(-70,70),scene.height*.55);
- beep(880,.1);setTimeout(()=>beep(1174,.12),70);
- checkAchievements();save();renderAll();
+ floater('+৳'+BN(total)+(feverMult>1?' 🔥×২':goldenBonus>0?' ✨':storyBonus>0?' ⭐':tip>base*.15?' 💸টিপস':''),
+  scene.width/2+rand(-70,70),scene.height*.55);
+ beep(880+(feverTime>0?220:0),.1);setTimeout(()=>beep(1174+(feverTime>0?220:0),.12),70);
+ checkAchievements();missionCheck();save();renderAll();
 }
-function startDay(){
+function showDayChoice(){
+ dayWeather=pick(['sunny','sunny','rainy','cold','hot']);
+ const w=weatherDef();
+ showModal(`<div style="font-size:40px">🌤️</div><h2>দিন ${BN(S.day)} — আজকের প্ল্যান?</h2>
+  <p class="choiceWeather"><b>${w.name}</b> — ${w.desc}</p>
+  <p style="margin:4px 0 10px">📦 স্টক: ${INGREDIENTS.map(i=>i.icon+BN(S.fun.stock[i.id])).join(' ')}
+   ${stockLow()?' <b style="color:#c0392b">⚠️ কম! বাজার থেকে কিনুন</b>':''}</p>
+  ${Object.entries(DAY_MODES).map(([id,m])=>`<button class="choiceBtn" data-mode="${id}">
+    <b>${m.name}</b><small>${m.desc}</small></button>`).join('')}
+  <button class="ghostBtn" id="choiceMarket">📦 বাজার ও রেসিপি দেখুন</button>`);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{hideModal();startDay(b.dataset.mode);});
+ $('#choiceMarket').onclick=()=>{hideModal();funPanel();};
+}
+function startDay(mode){
+ if(mode)dayMode=mode;
  playing=true;timeLeft=DAY_LEN;dayEarned=0;combo=0;customers=[];servedToday=0;bestComboToday=0;
  spawnTimer=0;helperTimer=0;eventTimer=rand(14,22);activeEvent=null;policeTimeLeft=0;
+ feverMeter=0;feverTime=0;delivery=null;packing=false;deliveryTimer=rand(15,20);
+ pourPending=null;$('#pourOverlay').hidden=true;renderDelivery();
+ goldenGuarantee=!S.fun.seen.pour;
+ INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(S.fun.stock[i.id]+8,0,999));save();
  $('#startOverlay').style.display='none';$('#policeBtn').hidden=true;$('#eventBanner').hidden=true;
  spawnCustomer();spawnCustomer();
- toast('☀️ দিন '+BN(S.day)+' শুরু! লক্ষ্য ৳'+BN(dayTarget()));
+ toast(weatherDef().name+' • '+modeDef().name+' — লক্ষ্য ৳'+BN(dayTarget()),3200);
  renderAll();
 }
 function endDay(){
- playing=false;S.stats.daysPlayed++;
+ playing=false;delivery=null;packing=false;renderDelivery();feverTime=0;
+ const finishedDay=S.day;
+ S.stats.daysPlayed++;
  S.stats.bestDay=Math.max(S.stats.bestDay,Math.floor(dayEarned));
  const target=dayTarget(),ratio=dayEarned/target;
  const stars=ratio>=1.6?3:ratio>=1?2:ratio>=.6?1:0;
@@ -451,9 +756,31 @@ function endDay(){
   <div class="row"><span>সার্ভ করেছেন</span><b>${BN(servedToday)} জন</b></div>
   <div class="row"><span>সেরা কম্বো</span><b>🔥 ×${BN(bestComboToday)}</b></div>
   ${passive?`<div class="row"><span>অন্য আউটলেটের আয়</span><b>+৳${BN(passive)}</b></div>`:''}
+  ${S.fun.lastSpinDay!==finishedDay?`<div class="spinWrap"><div id="spinWheel"><span>🎡</span></div>
+   <button class="buyBtn alt" id="spinBtn">🎡 লাকি স্পিন (ফ্রি)</button>
+   <small id="spinResult">৳৫০ থেকে ৳১,০০০ বা ফ্রি স্টক!</small></div>`:''}
   <button class="bigBtn" id="nextDayBtn">▶️ পরের দিন (দিন ${BN(S.day)})</button>
   <button class="ghostBtn" id="restBtn">বিশ্রাম নিন</button>`);
- $('#nextDayBtn').onclick=()=>{hideModal();startDay();};
+ const spinBtn=$('#spinBtn');
+ if(spinBtn)spinBtn.onclick=()=>{
+  spinBtn.disabled=true;S.fun.lastSpinDay=finishedDay;save();
+  const rewards=[50,100,200,'stock',300,500,100,1000];
+  const idx=Math.floor(Math.random()*rewards.length),reward=rewards[idx];
+  const wheel=$('#spinWheel');
+  wheel.style.transition='transform 2.6s cubic-bezier(.12,.8,.16,1)';
+  wheel.style.transform='rotate('+(1440+idx*45+rand(-14,14))+'deg)';
+  let ticks=0;const tickH=setInterval(()=>{beep(700+(ticks++%5)*90,.05,'square',.035);
+   if(ticks>22)clearInterval(tickH);},110);
+  setTimeout(()=>{
+   if(reward==='stock'){INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(S.fun.stock[i.id]+15,0,999));
+    $('#spinResult').textContent='🎁 ফ্রি স্টক! প্রতিটা +১৫';}
+   else{S.taka+=reward;S.stats.totalEarned+=reward;
+    $('#spinResult').textContent='🎉 জিতলেন ৳'+BN(reward)+'!';}
+   beep(1174,.16);setTimeout(()=>beep(1568,.2),110);
+   save();renderHeader();updateFunBar();
+  },2750);
+ };
+ $('#nextDayBtn').onclick=()=>{hideModal();showDayChoice();};
  $('#restBtn').onclick=()=>{hideModal();$('#startOverlay').style.display='flex';};
 }
 function triggerEvent(){
@@ -476,12 +803,25 @@ $('#policeBtn').onclick=()=>{
 function tick(ts){
  requestAnimationFrame(tick);
  const dt=Math.min(.1,(ts-lastTick)/1000||0);lastTick=ts;
+ if(pourPending){/* timing mini-game pauses the day — fair and quick */
+  const marker=$('#pourMarker');if(marker)marker.style.left=pourPos()+'%';
+  if(performance.now()-pourPending.start>3200)resolvePour();
+  return;}
  if(!playing)return;
+ if(feverTime>0){feverTime-=dt;if(feverTime<=0){feverTime=0;toast('🔥 ফিভার শেষ');updateFunBar();}}
+ /* delivery phone orders */
+ if(delivery){delivery.time-=dt;
+  const timeEl=document.querySelector('#deliveryCard .delTime');
+  if(timeEl)timeEl.textContent='⏰ '+BN(Math.max(0,Math.ceil(delivery.time)));
+  if(delivery.time<=0){delivery=null;packing=false;deliveryTimer=rand(24,36);
+   toast('📱 ডেলিভারির সময় শেষ! অর্ডার বাতিল');beep(220,.15,'square',.05);
+   renderDelivery();renderMenu();}}
+ else{deliveryTimer-=dt;if(deliveryTimer<=0){createDelivery();deliveryTimer=rand(28,42);}}
  timeLeft-=dt;
  if(timeLeft<=0){timeLeft=0;renderHeader();endDay();return;}
  // spawn
  spawnTimer-=dt;
- const spawnRate=(activeEvent==='rain'||activeEvent==='rush')?1.4:2.6;
+ const spawnRate=((activeEvent==='rain'||activeEvent==='rush')?1.4:2.6)*modeDef().spawn*weatherDef().spawn;
  if(spawnTimer<=0){spawnTimer=spawnRate*rand(.7,1.3);spawnCustomer();}
  // patience
  let changed=false;
@@ -495,7 +835,8 @@ function tick(ts){
  // helper auto-serve
  if(curUp().helper>0){helperTimer-=dt;
   if(helperTimer<=0){helperTimer=Math.max(1.6,4.5-curUp().helper*.6);
-   const c=customers.find(x=>!x.leaving);if(c){const o=c.order.find(o=>!o.done);if(o)serveItem(o.id,true);}}}
+   const c=customers.find(x=>!x.leaving&&!(x.golden&&!x.goldenDone))||customers.find(x=>!x.leaving);
+   if(c){const o=c.order.find(o=>!o.done);if(o)serveItem(o.id,true);}}}
  // events
  eventTimer-=dt;
  if(eventTimer<=0&&!activeEvent){triggerEvent();eventTimer=rand(18,30);}
@@ -559,6 +900,78 @@ function tierPreviewHTML(tier,small){
 }
 function tierDotsHTML(tier){
  return `<span class="lvlDots" title="আউটলেট ধাপ">${TIERS.map((t,i)=>i<=tier?'●':'○').join('')}</span>`;
+}
+
+/* ---------- v9 fun panel: market, recipes, regulars ---------- */
+function funPanel(){
+ const market=INGREDIENTS.map(ing=>{
+  const price=stockPrice(ing),pack=20,cost=price*pack,low=S.fun.stock[ing.id]<=5;
+  return `<div class="card"><div style="font-size:32px">${ing.icon}</div>
+   <div class="grow"><b>${ing.name}: ${BN(S.fun.stock[ing.id])}</b>${low?' <span style="color:#c0392b">⚠️ কম!</span>':''}
+   <small>আজকের বাজারদর ৳${BN(price)}/একক (প্রতিদিন বদলায়)</small></div>
+   <button class="buyBtn" data-stock="${ing.id}" ${S.taka<cost?'disabled':''}>+${BN(pack)} • ৳${BN(cost)}</button></div>`;
+ }).join('');
+ const emergency=S.fun.emergencyDay!==S.day&&stockLow();
+ const recipeCards=RECIPES.map(r=>{
+  const owned=!!S.fun.recipes[r.id],active=S.fun.activeRecipe===r.id;
+  return `<div class="card"><div style="font-size:32px">${r.icon}</div>
+   <div class="grow"><b>${r.name}</b> ${active?'✅ চালু':''}
+   <small>${r.desc} • বিক্রি ৳${BN(r.price)}</small>
+   <small>${owned?'রেসিপি: '+r.clue:'ইঙ্গিত: দুটি আইটেম মিলিয়ে বানান — '+r.clue.split(' + ').map(()=> '❓').join(' + ')}</small></div>
+   ${owned?`<button class="buyBtn ${active?'alt':''}" data-activate="${r.id}" ${active?'disabled':''}>${active?'চালু আছে':'চালু করুন'}</button>`:''}
+  </div>`;
+ }).join('');
+ const craftItems=MENU.filter(m=>!m.special&&unlocked(m));
+ const regularCards=REGULARS.map(r=>{
+  const visits=S.fun.regulars[r.name]||0,lv=clamp(Math.floor(visits/3)+1,1,5);
+  return `<div class="card"><div style="font-size:28px">⭐</div><div class="grow">
+   <b>${r.name}</b> <span class="lvlDots">${'●'.repeat(lv)}${'○'.repeat(5-lv)}</span>
+   <small>এসেছেন ${BN(visits)} বার • Lv.${BN(lv)} বোনাস +${BN(Math.round((.12+lv*.08)*100))}%</small></div></div>`;
+ }).join('');
+ openSheet('📦 বাজার, রেসিপি ও নিয়মিত কাস্টমার',`
+  <p style="margin:4px 2px">💰 টাকা: <b>৳${BN(Math.floor(S.taka))}</b> • চা বানাতে দুধ/চিনি/চা পাতা লাগে। স্টক শেষ হলে সেই আইটেম সার্ভ হবে না!</p>
+  ${market}
+  ${emergency?'<button class="bigBtn" id="emergencyBtn">🆘 বাকিতে স্টক নিন (প্রতিটা +১০, দিনে ১ বার)</button>':''}
+  <h3 class="funH">🧪 স্পেশাল রেসিপি বানান</h3>
+  <p style="margin:4px 2px">নিচে <b>দুটি আইটেম</b> বেছে “বানান” চাপুন। সঠিক জুটি হলে রেসিপি খুলবে (খরচ ৳১০০)। চালু রেসিপি কাস্টমার অর্ডার করবে — উপরের স্পেশাল বোতামে সার্ভ করুন!</p>
+  <div class="craftGrid">${craftItems.map(m=>`<button class="craftItem ${craftSel.includes(m.id)?'sel':''}" data-craft="${m.id}">
+    <span>${m.icon}</span>${m.name}</button>`).join('')}</div>
+  <button class="bigBtn" id="craftBtn" ${craftSel.length!==2?'disabled style="opacity:.5"':''}>🧪 বানান (${BN(craftSel.length)}/২ বাছাই)</button>
+  ${recipeCards}
+  <h3 class="funH">⭐ নিয়মিত কাস্টমার</h3>${regularCards}
+  <h3 class="funH">🎮 আপনার রেকর্ড</h3>
+  <div class="card"><div class="grow"><b>✨ পারফেক্ট ঢালা: ${BN(S.fun.perfect)} বার</b>
+  <small>📱 ডেলিভারি: ${BN(S.fun.deliveries)}টি • 🔥 ফিভার মোড: ${BN(S.fun.feverCount)} বার</small></div></div>`);
+ document.querySelectorAll('[data-stock]').forEach(b=>b.onclick=()=>{
+  const ing=INGREDIENTS.find(i=>i.id===b.dataset.stock),cost=stockPrice(ing)*20;
+  if(S.taka<cost)return;S.taka-=cost;S.fun.stock[ing.id]=clamp(S.fun.stock[ing.id]+20,0,999);
+  save();toast(ing.icon+' '+ing.name+' +২০ কিনলেন');beep(880,.1);
+  renderHeader();renderMenu();updateFunBar();funPanel();});
+ const em=$('#emergencyBtn');
+ if(em)em.onclick=()=>{S.fun.emergencyDay=S.day;
+  INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(S.fun.stock[i.id]+10,0,999));
+  save();toast('🆘 বাকিতে স্টক পেলেন!');renderMenu();updateFunBar();funPanel();};
+ document.querySelectorAll('[data-craft]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.craft;
+  craftSel=craftSel.includes(id)?craftSel.filter(x=>x!==id):[...craftSel.slice(-1),id];
+  funPanel();});
+ const craftBtn=$('#craftBtn');
+ if(craftBtn)craftBtn.onclick=()=>{
+  const sorted=[...craftSel].sort().join('+');
+  const recipe=RECIPES.find(r=>[...r.combo].sort().join('+')===sorted);
+  if(!recipe){toast('🤔 এই জুটিতে কিছু হলো না… অন্য জুটি চেষ্টা করুন!');beep(240,.13,'square',.05);craftSel=[];funPanel();return;}
+  if(S.fun.recipes[recipe.id]){S.fun.activeRecipe=recipe.id;craftSel=[];save();
+   toast(recipe.icon+' '+recipe.name+' চালু হলো!');renderAll();funPanel();return;}
+  if(S.taka<100){toast('💰 রেসিপি বানাতে ৳১০০ লাগবে');return;}
+  S.taka-=100;S.fun.recipes[recipe.id]=true;S.fun.activeRecipe=recipe.id;craftSel=[];
+  save();missionCheck();
+  toast('🧪🎉 নতুন রেসিপি: '+recipe.name+'! কাস্টমার এখন অর্ডার করবে',3600);
+  [880,1174,1568].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*100));
+  renderAll();funPanel();};
+ document.querySelectorAll('[data-activate]').forEach(b=>b.onclick=()=>{
+  S.fun.activeRecipe=b.dataset.activate;save();
+  toast(activeRecipe().icon+' '+activeRecipe().name+' চালু হলো!');
+  renderAll();funPanel();});
 }
 
 /* ---------- Panels ---------- */
@@ -659,8 +1072,23 @@ function goalsPanel(){
    <div class="goalBar"><i style="width:${clamp(g.now/g.target*100,0,100)}%"></i></div></div>
    <button class="buyBtn" data-goal="${g.id}" ${!done||claimed?'disabled':''}>${claimed?'নেওয়া হয়েছে':'নিন ৳'+BN(g.reward)}</button></div>`;
  }).join('');
- openSheet('🎯 আজকের লক্ষ্য (দিন '+BN(S.day)+')',cards+
-  '<p style="margin:6px 2px">প্রতিদিন নতুন লক্ষ্য আসে। খেলতে খেলতে পূরণ করুন!</p>');
+ const mission=MISSIONS[S.fun.mission];
+ const missionCard=mission?`<h3 class="funH">🗺️ মিশন চেইন ${BN(S.fun.mission+1)}/${BN(MISSIONS.length)}</h3>
+  <div class="card"><div style="font-size:30px">🗺️</div><div class="grow"><b>${mission.name}</b>
+  <small>${BN(Math.min(mission.now(),mission.target))} / ${BN(mission.target)} • পুরস্কার ৳${BN(mission.reward)}</small>
+  <div class="goalBar"><i style="width:${clamp(mission.now()/mission.target*100,0,100)}%"></i></div></div>
+  <button class="buyBtn alt" id="missionClaim" ${mission.now()<mission.target?'disabled':''}>নিন ৳${BN(mission.reward)}</button></div>`
+  :'<div class="card"><div class="grow"><b>👑 সব মিশন শেষ! আপনি সত্যিকারের চা-ওয়ালা টাইকুন!</b></div></div>';
+ openSheet('🎯 আজকের লক্ষ্য (দিন '+BN(S.day)+')',missionCard+
+  '<h3 class="funH">🎯 দৈনিক লক্ষ্য</h3>'+cards+
+  '<p style="margin:6px 2px">প্রতিদিন নতুন লক্ষ্য আসে। মিশন শেষ হলে পরের মিশন খুলবে!</p>'+
+  '<button class="bigBtn" id="goalsFunBtn">📦 বাজার, রেসিপি ও নিয়মিত কাস্টমার</button>');
+ const mc=$('#missionClaim');
+ if(mc)mc.onclick=()=>{const m=MISSIONS[S.fun.mission];if(!m||m.now()<m.target)return;
+  S.taka+=m.reward;S.fun.mission++;save();
+  toast('🗺️ মিশন পুরস্কার +৳'+BN(m.reward)+'! পরের মিশন খুলল',3200);beep(1174,.15);
+  renderHeader();goalsPanel();};
+ $('#goalsFunBtn').onclick=()=>funPanel();
  document.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{
   const g=dailyGoals().find(x=>x.id===b.dataset.goal);
   S.goalsClaimed[S.day+':'+g.id]=true;S.taka+=g.reward;save();
@@ -690,7 +1118,9 @@ function prestigePanel(){
  const pb=$('#prestigeBtn');
  if(pb&&can)pb.onclick=()=>{
   S.prestige++;S.taka=100;S.day=1;Object.values(S.outlets).forEach(o=>o.upgrades=baseUpgrades());
-  customers=[];playing=false;save();closeSheet();
+  S.fun.stock={milk:30,sugar:30,leaf:30};
+  customers=[];playing=false;delivery=null;packing=false;feverTime=0;feverMeter=0;renderDelivery();
+  save();closeSheet();
   $('#startOverlay').style.display='flex';
   toast('👑 প্রেস্টিজ ×'+BN(S.prestige)+'! আয় বোনাস চালু');renderAll();};
  $('#resetBtn').onclick=()=>{
@@ -701,7 +1131,7 @@ const PANELS={map:mapPanel,upgrades:upgradesPanel,goals:goalsPanel,achievements:
 document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#bottomNav button').forEach(x=>x.classList.toggle('active',x===b));if(b.dataset.panel==='play'){closeSheet();return;}PANELS[b.dataset.panel]();});
 
 /* ---------- Start / help ---------- */
-$('#startBtn').onclick=startDay;
+$('#startBtn').onclick=showDayChoice;
 $('#howBtn').onclick=()=>showModal(`<div style="font-size:40px">🍵</div><h2>কীভাবে খেলবেন?</h2>
  <p style="text-align:left;line-height:1.7">
  ১️⃣ কাস্টমারের মাথার উপরে অর্ডার দেখুন।<br>
@@ -709,6 +1139,11 @@ $('#howBtn').onclick=()=>showModal(`<div style="font-size:40px">🍵</div><h2>�
  ৩️⃣ ধৈর্যের বার শেষ হওয়ার আগেই সার্ভ করুন — দ্রুত হলে টিপস + কম্বো!<br>
  ৪️⃣ প্রতিটা আউটলেটের সবকিছু আলাদা — ধাপ, কেটলি, চুলা, বেঞ্চ, হেল্পার, সাজ, কাপ, এমনকি মেনুও। নতুন আউটলেট রাস্তার টং + বেস আপগ্রেড থেকে শুরু!<br>
  ৫️⃣ 🗺️ ম্যাপ থেকে সারা বাংলাদেশে আউটলেট খুলুন — অন্য আউটলেট নিজে নিজে আয় করবে!<br>
- ৬️⃣ বৃষ্টি, VIP, পুলিশ — ইভেন্টে সাবধান! 🚓</p>
+ ৬️⃣ বৃষ্টি, VIP, পুলিশ — ইভেন্টে সাবধান! 🚓<br>
+ ৭️⃣ ✨ <b>গোল্ডেন অর্ডার:</b> মার্কার সোনালি জায়গায় থাকতে ঢালুন — পারফেক্ট হলে বড় টিপস!<br>
+ ৮️⃣ 🔥 কম্বো আর পারফেক্ট সার্ভে <b>ফিভার মোড</b> — ১২ সেকেন্ড আয় ×২!<br>
+ ৯️⃣ 📱 <b>ডেলিভারি:</b> ফোনের অর্ডার ক্রম অনুযায়ী প্যাক করুন।<br>
+ 🔟 📦 চায়ের <b>স্টক</b> (দুধ/চিনি/পাতা) খেয়াল রাখুন, 🧪 দুটি আইটেম মিলিয়ে <b>স্পেশাল রেসিপি</b> বানান, ⭐ নিয়মিত কাস্টমারদের লেভেল বাড়ান!<br>
+ ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!</p>
  <button class="bigBtn" onclick="document.querySelector('#modal').hidden=true;document.querySelector('#modalBackdrop').hidden=true">বুঝেছি!</button>`);
 renderAll();

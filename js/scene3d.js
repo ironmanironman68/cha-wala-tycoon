@@ -760,8 +760,8 @@ const actors=new Map();
 let menuIcons={};
 function seatX(i,total){const span=Math.min(6.4,total*1.55);return total<=1?0:-span/2+span*(i/(total-1));}
 function bubbleFor(c){
-  const d=document.createElement('div');d.className='bubble3d'+(c.vip?' vip':'');
-  d.innerHTML='<div class="bOrder"></div><div class="bPatience"><i></i></div>';
+  const d=document.createElement('div');d.className='bubble3d'+(c.vip?' vip':'')+(c.golden?' golden':'');
+  d.innerHTML='<div class="bStory"></div><div class="bOrder"></div><div class="bPatience"><i></i></div>';
   bubblesEl.appendChild(d);return d;
 }
 G.sync=function(customers,menu,totalSeats){
@@ -783,9 +783,12 @@ G.sync=function(customers,menu,totalSeats){
     a.data=c;a.seatX=seatX(i,Math.max(totalSeats||customers.length,customers.length));
     a.seatZ=2.1+(i%2)*.55;
     if(c.leaving&&a.state!=='exit'){a.state='exit';a.exitT=0;a.exitMood=c.leaving;}
-    const orderHtml=c.order.map(o=>'<span class="'+(o.done?'done':'')+'">'+(menuIcons[o.id]||'🍵')+'</span>').join('');
+    const orderHtml=(c.golden?'<span>✨</span>':'')+c.order.map(o=>'<span class="'+(o.done?'done':'')+'">'+(menuIcons[o.id]||'🍵')+'</span>').join('');
     const bo=a.bubble.querySelector('.bOrder');
     if(bo._h!==orderHtml){bo.innerHTML=orderHtml;bo._h=orderHtml;}
+    const bs=a.bubble.querySelector('.bStory');
+    if(bs&&bs._t!==(c.tag||'')){bs._t=c.tag||'';bs.textContent=c.tag||'';bs.style.display=c.tag?'block':'none';}
+    a.bubble.classList.toggle('golden',!!c.golden);
     const pct=Math.max(0,Math.min(100,c.patience/c.maxPatience*100));
     const bar=a.bubble.querySelector('.bPatience i');
     bar.style.width=pct+'%';a.bubble.classList.toggle('low',pct<30);

@@ -12,6 +12,12 @@ Plain HTML/CSS/JS — no build step, no backend. Progress saves in `localStorage
   upgrade each outlet, and earn passive income from the ones you're not playing.
 - **Per-outlet shop evolution:** each outlet has its own level 1–6 and 3D view — রাস্তার টং → উন্নত টং → চা দোকান → চা হাউস → টি লাউঞ্জ → প্রিমিয়াম ক্যাফে. A newly bought outlet starts as a basic roadside tong; upgrading that outlet rebuilds its scene level by level.
 - Multi-level upgrades, daily goals, achievements, and prestige (+25% income per prestige).
+- **More than tapping (v9):** ✨ golden orders with a pour-timing mini-game (perfect = big tip),
+  story customers (exam student, tired rickshawala, couple, poet) and ⭐ loyal regulars who level up,
+  🔥 fever mode (12s of ×2 income), 📱 phone delivery orders packed in icon sequence,
+  📦 ingredient stock (milk/sugar/tea leaves) with daily market prices, 🧪 recipe crafting
+  (গুড়ের/পুদিনা/মাসালা/চকলেট চা) sold as a premium special, daily weather + discount/premium/festival
+  day choices, a 10-step mission chain, and a free 🎡 lucky spin after each day.
 
 ## Run locally
 ```bash

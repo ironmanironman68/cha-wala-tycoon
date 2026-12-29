@@ -380,3 +380,68 @@ body.is3d #scene .hint3d{display:block}
 .menuItem .ic .itemIcon{width:27px;height:27px;vertical-align:middle}
 .customer .order .itemIcon,.bubble3d .bOrder .itemIcon{width:21px;height:21px}
 @media (max-width:380px){.cardTop .tierPreview{flex-basis:64px;height:58px}.card b{font-size:15px}}
+
+/* ===== v9 fun mechanics ===== */
+#funBar{display:flex;align-items:center;gap:6px;padding:5px 8px;background:#0d2b20;color:#eafff6;overflow-x:auto;scrollbar-width:none}
+#funBar::-webkit-scrollbar{display:none}
+#funBar button{flex:none;background:rgba(255,255,255,.13);color:#fff;font-weight:700;font-size:12.5px;padding:6px 11px;border-radius:999px;white-space:nowrap}
+#funBar button.low{background:rgba(229,72,77,.35);outline:2px solid #e5484d}
+#funBar button.needed{outline:3px solid var(--amber);background:rgba(245,166,35,.3)}
+#funBar button.noStock{opacity:.55}
+#funBar button.pulse{animation:funPulse .5s ease 3}
+@keyframes funPulse{50%{transform:scale(1.14)}}
+#feverWrap{flex:1;min-width:74px;display:flex;align-items:center;gap:5px;font-size:14px}
+#feverBar{flex:1;height:10px;background:rgba(255,255,255,.18);border-radius:99px;overflow:hidden}
+#feverFill{display:block;height:100%;width:0;background:linear-gradient(90deg,#f06423,#ffb52e,#ffd23c);border-radius:99px;transition:width .3s}
+body.fever #app{box-shadow:inset 0 0 0 3px #ffb52e,inset 0 0 42px rgba(255,150,30,.55)}
+body.fever #feverFill{animation:feverGlow .4s ease-in-out infinite alternate}
+@keyframes feverGlow{from{filter:brightness(1)}to{filter:brightness(1.7)}}
+body.fever #comboLabel{animation:funPulse .5s ease infinite}
+/* golden + story customers */
+.customer.golden .order{outline:3px solid #ffd23c;background:#fffbe8;box-shadow:0 0 16px rgba(255,200,40,.85)}
+.goldStar{animation:funPulse .6s ease infinite;display:inline-block}
+.storyTag{order:-2;background:rgba(11,61,46,.92);color:#ffe9b0;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:3px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.bubble3d.golden{outline:3px solid #ffd23c;background:#fffbe8;box-shadow:0 0 16px rgba(255,200,40,.9)}
+.bubble3d .bStory{font-size:10px;font-weight:800;color:#0b5c46;white-space:nowrap;line-height:1.3}
+.menuItem.noStock{opacity:.6;filter:grayscale(.5)}
+.menuItem.packNext{outline:3px solid #12c2a0;animation:funPulse .55s ease infinite}
+/* delivery card */
+#deliveryCard{position:absolute;top:46px;left:8px;z-index:45;background:rgba(255,246,229,.97);border:2px solid var(--amber);border-radius:16px;padding:8px 11px;box-shadow:0 10px 24px rgba(0,0,0,.4);max-width:76%}
+#deliveryCard.packing{border-color:#12c2a0;box-shadow:0 0 0 3px rgba(18,194,160,.4),0 10px 24px rgba(0,0,0,.4)}
+#deliveryCard.shake{animation:shake .3s}
+.delHead{font-weight:800;font-size:13.5px;color:var(--green);display:flex;gap:7px;align-items:center}
+.delTime{margin-left:auto;color:#c0392b}
+.delSeq{display:flex;align-items:center;gap:3px;font-size:24px;margin:3px 0}
+.delSeq i{font-style:normal;font-size:13px;color:#8a9a90}
+.delSeq span{padding:1px 5px;border-radius:9px;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.14)}
+.delSeq span.done{opacity:.3;filter:grayscale(1)}
+.delSeq span.next{outline:3px solid #12c2a0;animation:funPulse .55s ease infinite}
+.delBtns{display:flex;gap:7px;align-items:center}
+.delBtns button{font-weight:800;border-radius:999px;padding:7px 13px;background:#eee3cb;color:var(--green)}
+.delBtns .buyBtn{padding:7px 13px}
+.delHint{font-size:12px;font-weight:700;color:#0b7a43}
+/* pour overlay */
+#pourOverlay{position:fixed;inset:0;z-index:75;background:rgba(5,20,15,.55);display:flex;align-items:flex-end;justify-content:center;padding:14px 14px calc(84px + env(safe-area-inset-bottom))}
+.pourCard{background:var(--cream);border-radius:22px;padding:16px;width:min(400px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:pop .22s ease}
+.pourCard h3{margin:0;font-family:'Baloo Da 2',sans-serif;color:var(--green);font-size:22px}
+.pourCard p{margin:5px 0 13px;font-size:14px;line-height:1.5}
+#pourTrack{position:relative;height:30px;border-radius:99px;background:linear-gradient(90deg,#e5484d,#f5a623 32%,#f5a623 68%,#e5484d);overflow:hidden;margin-bottom:14px;box-shadow:inset 0 2px 6px rgba(0,0,0,.3)}
+.pourGood{position:absolute;left:32%;width:36%;top:0;bottom:0;background:rgba(255,255,255,.28)}
+.pourPerfect{position:absolute;left:45%;width:10%;top:0;bottom:0;background:linear-gradient(180deg,#fff3b0,#ffd23c);box-shadow:0 0 14px #ffd23c}
+#pourMarker{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#0b3d2e;border-radius:99px;box-shadow:0 0 0 2px #fff,0 2px 8px rgba(0,0,0,.5)}
+/* day choice + spin */
+.choiceWeather{background:#e6f6ee;border-radius:12px;padding:8px 10px;margin:6px 0}
+.choiceBtn{display:block;width:100%;text-align:left;background:#fff;border:2px solid #e3d9c2;border-radius:16px;padding:11px 14px;margin:8px 0;box-shadow:0 3px 9px rgba(0,0,0,.08)}
+.choiceBtn:active{transform:scale(.98);border-color:var(--amber)}
+.choiceBtn b{font-size:17px;color:var(--green);display:block}
+.choiceBtn small{color:#5b6b62;font-size:13px}
+.spinWrap{margin:12px 0 2px;display:flex;flex-direction:column;align-items:center;gap:8px}
+#spinWheel{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;border:6px solid #fff;box-shadow:0 10px 24px rgba(0,0,0,.3);background:conic-gradient(#f5a623 0 45deg,#12c2a0 45deg 90deg,#e5484d 90deg 135deg,#7a5fc0 135deg 180deg,#3d9bd9 180deg 225deg,#f0a13c 225deg 270deg,#2e9e5b 270deg 315deg,#ffd23c 315deg 360deg)}
+#spinWheel span{background:#fff;border-radius:50%;width:52px;height:52px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 9px rgba(0,0,0,.25)}
+.spinWrap small{color:#5b6b62;font-weight:700}
+/* fun panel */
+.funH{font-family:'Baloo Da 2',sans-serif;color:var(--green);margin:16px 2px 4px;font-size:18px}
+.craftGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+.craftItem{background:#fff;border:2px solid #e3d9c2;border-radius:12px;padding:7px 1px 5px;font-size:11px;font-weight:700;color:var(--ink)}
+.craftItem span{display:block;font-size:22px;line-height:1.2}
+.craftItem.sel{border-color:var(--amber);background:#fff3d6;box-shadow:0 0 0 2px rgba(245,166,35,.45)}
