@@ -147,6 +147,7 @@ function renderScene(){
  $('#chaWala').classList.toggle('cafe',tier>=3);
  scene.classList.toggle('raining',activeEvent==='rain');
  $('#darkOverlay').hidden=activeEvent!=='loadshedding';
+ if(window.Game3D&&Game3D.active){Game3D.setTier(tier,TIERS[tier].sign);Game3D.setHelper(S.upgrades.helper>=1);Game3D.setEvent(activeEvent);}
 }
 function unlocked(item){return S.day>=item.unlockDay||S.prestige>0;}
 function renderMenu(){
@@ -319,6 +320,7 @@ function renderCustomers(){
    <div class="patience ${pct<30?'low':''}"><i style="width:${pct}%"></i></div></div>`;
  }).join('');
  customers.forEach(c=>c.fresh=false);
+ if(window.Game3D&&Game3D.active)Game3D.sync(customers,MENU,seats());
 }
 function floater(text,x,y,color){
  const f=document.createElement('div');f.className='floater';f.textContent=text;
@@ -351,6 +353,7 @@ function serveItem(itemId,byHelper=false){
  actor.classList.remove('serving');void actor.offsetWidth;actor.classList.add('serving');
  clearTimeout(actor._serveH);actor._serveH=setTimeout(()=>actor.classList.remove('serving'),650);
  beep(660+combo*30,.08);
+ if(window.Game3D&&Game3D.active)Game3D.serveFx(c.id,itemId,byHelper);
  if(c.order.every(o=>o.done))completeCustomer(c);
  else{renderCustomers();renderMenu();}
 }
@@ -364,6 +367,7 @@ function completeCustomer(c){
  const total=Math.round(base+tip+comboBonus);
  dayEarned+=total;S.taka+=total;S.stats.served++;S.stats.totalEarned+=total;servedToday++;
  c.leaving='happy';
+ if(window.Game3D&&Game3D.active)Game3D.completeFx(c.id);
  setTimeout(()=>{customers=customers.filter(x=>x.id!==c.id);renderCustomers();renderMenu();},520);
  const scene=$('#scene').getBoundingClientRect();
  floater('+৳'+BN(total)+(tip>base*.15?' 💸টিপস':''),scene.width/2+rand(-70,70),scene.height*.55);
@@ -452,6 +456,7 @@ function tick(ts){
  const p=passivePerSec();if(p>0)S.taka+=p*dt;
  renderHeader();
  if(changed){renderCustomers();renderMenu();}
+ else if(window.Game3D&&Game3D.active){Game3D.sync(customers,MENU,seats());}
  else{ // update patience bars cheaply
   document.querySelectorAll('.customer').forEach((el,i)=>{const c=customers[i];if(!c)return;
    const bar=el.querySelector('.patience i'),wrap=el.querySelector('.patience');

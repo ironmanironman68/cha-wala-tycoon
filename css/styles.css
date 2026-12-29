@@ -324,3 +324,21 @@ button{font-family:inherit;cursor:pointer;border:none}
  .charSvg{width:55px}
  .customer .order{font-size:16px;min-height:24px}
 }
+
+/* ---------- 3D mode (Three.js) ---------- */
+#gl3d{position:absolute;inset:0;z-index:1;display:none}
+#gl3d canvas{display:block;width:100%;height:100%}
+#bubbles3d{position:absolute;inset:0;z-index:12;pointer-events:none;overflow:hidden;display:none}
+body.is3d #gl3d,body.is3d #bubbles3d{display:block}
+body.is3d #sky,body.is3d #backdrop,body.is3d #ground,body.is3d #shop,body.is3d #customers{display:none!important}
+.bubble3d{position:absolute;left:0;top:0;background:#fff;border-radius:13px;padding:3px 9px 6px;box-shadow:0 4px 10px rgba(0,0,0,.35);text-align:center;will-change:transform}
+.bubble3d::after{content:"";position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff;border-bottom:none}
+.bubble3d.vip{outline:2.5px solid var(--amber);background:#fff8e1}
+.bubble3d .bOrder{font-size:19px;line-height:1.15;white-space:nowrap}
+.bubble3d .bOrder .done{opacity:.25;filter:grayscale(1)}
+.bubble3d .bPatience{height:5px;background:#e3e3e3;border-radius:99px;overflow:hidden;margin-top:2px}
+.bubble3d .bPatience i{display:block;height:100%;background:#17a589;border-radius:99px}
+.bubble3d.low .bPatience i{background:#e5484d}
+#fallback3d{position:absolute;top:44px;left:50%;transform:translateX(-50%);z-index:35;background:rgba(11,61,46,.92);color:#ffe9b0;padding:6px 14px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+#scene .hint3d{position:absolute;right:8px;bottom:8px;z-index:13;background:rgba(11,61,46,.75);color:#fff;font-size:11px;padding:3px 9px;border-radius:999px;pointer-events:none;display:none}
+body.is3d #scene .hint3d{display:block}
