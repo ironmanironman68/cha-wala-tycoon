@@ -197,6 +197,12 @@ const ACHIEVEMENTS=[
 
 /* ---------- Save ---------- */
 const SAVE_KEY='cha-wala-tycoon-save-v1';
+const SAVE_BACKUP_KEY='cha-wala-tycoon-save-v1-backup';
+function saveScore(o){try{if(!o||typeof o!=='object')return -1;
+ return (Math.max(0,+o.day||0)*100000)+(Object.keys(o.outlets||{}).length*10000)
+  +Math.max(0,+(o.stats&&o.stats.served)||0)+Math.min(9999,Math.max(0,+o.taka||0)/1000);}catch(e){return -1;}}
+function readSaveRaw(key){try{const raw=localStorage.getItem(key);if(!raw)return null;
+ const parsed=JSON.parse(raw);return parsed&&typeof parsed==='object'&&!Array.isArray(parsed)?parsed:null;}catch(e){return null;}}
 function baseUpgrades(){return{seat:0,kettle:0,stove:0,helper:0,decor:0,cup:0};}
 function defaultSave(){return{
  taka:100, stars:0, day:1, prestige:0,
@@ -208,16 +214,30 @@ function defaultSave(){return{
 };}
 function defaultFun(){return defaultSave().fun;}
 let S;
-try{S=Object.assign(defaultSave(),JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){S=defaultSave();}
+(function loadSave(){
+ const main=readSaveRaw(SAVE_KEY),backup=readSaveRaw(SAVE_BACKUP_KEY);
+ /* Recover from backup if main is missing/corrupt, or if a broken build
+    overwrote main with a fresh day-1 save while backup kept real progress. */
+ let chosen=main;
+ if(backup&&(!main||saveScore(backup)>saveScore(main)+5000))chosen=backup;
+ if(!chosen){try{const raw=localStorage.getItem(SAVE_KEY);
+   if(raw)localStorage.setItem(SAVE_KEY+'-corrupt',raw);}catch(e){}}
+ S=Object.assign(defaultSave(),chosen||{});
+})();
 const legacyUpgrades=Object.assign(baseUpgrades(),S.upgrades||{});
-S.stats=Object.assign(defaultSave().stats,S.stats||{});
-if(!S.outlets||!S.outlets.dhaka)S.outlets={dhaka:{level:1}};
-for(const id in S.outlets){const o=S.outlets[id]||{};
+S.stats=Object.assign(defaultSave().stats,(S.stats&&typeof S.stats==='object')?S.stats:{});
+['taka','stars','prestige'].forEach(k=>S[k]=Math.max(0,Math.floor(+S[k])||0));
+S.day=Math.max(1,Math.floor(+S.day)||1);
+['achievements','goalsClaimed'].forEach(k=>{if(!S[k]||typeof S[k]!=='object'||Array.isArray(S[k]))S[k]={};});
+if(!S.fun||typeof S.fun!=='object'||Array.isArray(S.fun))S.fun={};
+if(!S.outlets||typeof S.outlets!=='object'||Array.isArray(S.outlets))S.outlets={};
+for(const id in S.outlets){const o=(S.outlets[id]&&typeof S.outlets[id]==='object')?S.outlets[id]:{};
  o.level=clamp(Math.round(o.level)||1,1,MAX_OUTLET_LEVEL);
  o.upgrades=Object.assign(baseUpgrades(),o.upgrades||{});
  UPGRADES.forEach(u=>o.upgrades[u.id]=clamp(Math.round(o.upgrades[u.id])||0,0,u.max));
  S.outlets[id]=o;}
-for(const id in S.outlets)if(!placeById(id))delete S.outlets[id];
+/* Unknown outlet ids are KEPT (never pruned): a mixed old/new build must
+   not delete progress it does not recognise yet. */
 if(!S.outlets.dhaka)S.outlets.dhaka={level:1,upgrades:baseUpgrades()};
 if(!S.outlets[S.currentOutlet])S.currentOutlet='dhaka';
 S.graphics=S.graphics==='balanced'?'balanced':'high';
@@ -244,9 +264,10 @@ if(!S.perOutletUpgradesV){
 delete S.upgrades;
 /* v9 fun mechanics: additive only — old saves gain stock/recipes/etc. */
 S.fun=Object.assign(defaultFun(),S.fun||{});
-S.fun.stock=Object.assign({milk:30,sugar:30,leaf:30},S.fun.stock||{});
+S.fun.stock=Object.assign({milk:30,sugar:30,leaf:30},(S.fun.stock&&typeof S.fun.stock==='object')?S.fun.stock:{});
 INGREDIENTS.forEach(i=>S.fun.stock[i.id]=clamp(Math.round(S.fun.stock[i.id])||0,0,999));
-S.fun.recipes=S.fun.recipes||{};S.fun.regulars=S.fun.regulars||{};S.fun.seen=S.fun.seen||{};
+['recipes','regulars','seen'].forEach(k=>{if(!S.fun[k]||typeof S.fun[k]!=='object'||Array.isArray(S.fun[k]))S.fun[k]={};});
+if(!S.fun.stock||typeof S.fun.stock!=='object')S.fun.stock={milk:30,sugar:30,leaf:30};
 ['mission','perfect','deliveries','feverCount','lastSpinDay','emergencyDay'].forEach(k=>S.fun[k]=Math.max(0,Math.round(S.fun[k])||0));
 if(S.fun.activeRecipe&&!S.fun.recipes[S.fun.activeRecipe])S.fun.activeRecipe=null;
 /* v13 dashboard: daily income history (additive, old saves start empty) */
@@ -255,7 +276,14 @@ S.fun.incomeHistory=Array.isArray(S.fun.incomeHistory)?S.fun.incomeHistory
  .map(h=>({day:Math.max(1,Math.round(h.day)),earned:Math.max(0,Math.round(h.earned)||0),
   passive:Math.max(0,Math.round(h.passive)||0),total:Math.max(0,Math.round(h.total)||0),
   served:Math.max(0,Math.round(h.served)||0),stars:clamp(Math.round(h.stars)||0,0,3)})):[];
-function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function save(){try{const raw=JSON.stringify(S);
+  const existing=readSaveRaw(SAVE_KEY);
+  /* A fresh/default state must never overwrite a progressed save. */
+  if(existing&&saveScore(existing)>saveScore(S)+5000)return;
+  localStorage.setItem(SAVE_KEY,raw);
+  const backup=readSaveRaw(SAVE_BACKUP_KEY);
+  if(!backup||saveScore(S)>=saveScore(backup))localStorage.setItem(SAVE_BACKUP_KEY,raw);
+ }catch(e){}}
 
 /* ---------- Derived ---------- */
 function region(){return ALL_PLACES.find(r=>r.id===S.currentOutlet)||REGIONS[0];}
@@ -294,9 +322,9 @@ function consumeStock(itemId){const need=ITEM_STOCK[itemId]||{};
  Object.entries(need).forEach(([k,v])=>S.fun.stock[k]=Math.max(0,(S.fun.stock[k]||0)-v));}
 function stockLow(){return INGREDIENTS.some(i=>S.fun.stock[i.id]<=5);}
 function upgradeCost(u,id){return Math.round(u.base*Math.pow(1.65,outletUpgrades(id)[u.id]));}
-function outletUpgradeCost(id){if(outletLevel(id)>=MAX_OUTLET_LEVEL)return 0;
+function outletUpgradeCost(id){if(outletLevel(id)>=MAX_OUTLET_LEVEL||!placeById(id))return 0;
  return Math.round(600*Math.pow(1.9,outletLevel(id))*(placeById(id).mult));}
-function outletPassivePerSec(id){const r=placeById(id),u=outletUpgrades(id);
+function outletPassivePerSec(id){const r=placeById(id);if(!r||!S.outlets[id])return 0;const u=outletUpgrades(id);
  return r.mult*S.outlets[id].level*0.9*(1+u.kettle*.05+u.cup*.04+u.decor*.06+u.helper*.1+u.seat*.03+u.stove*.02);}
 function passivePerSec(){let p=0;for(const id in S.outlets){if(id===S.currentOutlet)continue;
  p+=outletPassivePerSec(id);}return p*(1+S.prestige*.25);}
