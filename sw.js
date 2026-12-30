@@ -1,20 +1,20 @@
 /* চা-ওয়ালা টাইকুন — offline service worker (v17) */
-const VERSION = 'v17';
+const VERSION = 'v19';
 const SHELL_CACHE = 'cha-wala-shell-' + VERSION;
 const RUNTIME_CACHE = 'cha-wala-runtime-' + VERSION;
 const SHELL = [
   './',
   './index.html',
-  './css/styles.css?v=17',
-  './js/app.js?v=17',
-  './js/app2.js?v=17',
-  './js/scene3d.js?v=17',
-  './js/pwa.js?v=17',
-  './manifest.webmanifest?v=17',
-  './assets/logo.svg?v=17',
-  './assets/icon-192.png?v=17',
-  './assets/icon-512.png?v=17',
-  './assets/icon-maskable-512.png?v=17'
+  './css/styles.css?v=19',
+  './js/app.js?v=19',
+  './js/app2.js?v=19',
+  './js/scene3d.js?v=19',
+  './js/pwa.js?v=19',
+  './manifest.webmanifest?v=19',
+  './assets/logo.svg?v=19',
+  './assets/icon-192.png?v=19',
+  './assets/icon-512.png?v=19',
+  './assets/icon-maskable-512.png?v=19'
 ];
 /* Cross-origin assets cached at runtime so 3D + fonts work offline
    after the first online load. */
@@ -66,7 +66,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  /* Same-origin: cache-first (versioned ?v=17 URLs), fill cache on miss. */
+  /* Same-origin: cache-first (versioned ?v=19 URLs), fill cache on miss. */
   if (url.origin === self.location.origin) {
     event.respondWith(
       caches.match(req, { ignoreSearch: false }).then((hit) => {

@@ -5,6 +5,10 @@ const BN=n=>Number(n).toLocaleString('bn-BD');
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rand=(a,b)=>a+Math.random()*(b-a);
 const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* Owner name: Bengali/English, max 24 characters, blank by default */
+function cleanOwnerName(v){return [...String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,'').replace(/\s+/g,' ').trim()].slice(0,24).join('').trim();}
+function ownerName(){return cleanOwnerName(S&&S.ownerName);}
+function escHtml(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 
 
 /* Tea-glass sticker icons (SVG) — malai cha is a glass of milky tea with cream, not boba */
@@ -196,9 +200,9 @@ const SAVE_KEY='cha-wala-tycoon-save-v1';
 function baseUpgrades(){return{seat:0,kettle:0,stove:0,helper:0,decor:0,cup:0};}
 function defaultSave(){return{
  taka:100, stars:0, day:1, prestige:0,
- outlets:{dhaka:{level:1,upgrades:baseUpgrades()}}, currentOutlet:'dhaka', graphics:'high',
+ outlets:{dhaka:{level:1,upgrades:baseUpgrades()}}, currentOutlet:'dhaka', graphics:'high', ownerName:'',
  achievements:{}, goalDay:0, goalsClaimed:{},
- stats:{served:0,totalEarned:0,bestCombo:0,bestDay:0,daysPlayed:0},
+ stats:{served:0,totalEarned:0,bestCombo:0,bestDay:0,daysPlayed:0,playSeconds:0},
  fun:{stock:{milk:30,sugar:30,leaf:30},recipes:{},activeRecipe:null,regulars:{},
   mission:0,perfect:0,deliveries:0,feverCount:0,lastSpinDay:0,emergencyDay:0,seen:{},incomeHistory:[]},
 };}
@@ -217,6 +221,8 @@ for(const id in S.outlets)if(!placeById(id))delete S.outlets[id];
 if(!S.outlets.dhaka)S.outlets.dhaka={level:1,upgrades:baseUpgrades()};
 if(!S.outlets[S.currentOutlet])S.currentOutlet='dhaka';
 S.graphics=S.graphics==='balanced'?'balanced':'high';
+S.ownerName=cleanOwnerName(S.ownerName);
+S.stats.playSeconds=Math.max(0,Math.min(100000000,Math.floor(S.stats.playSeconds)||0));
 /* Migrate pre-per-outlet saves: the old global tier becomes Dhaka's own
    outlet level so its view is preserved; other outlets keep their level,
    and every newly bought outlet starts at level 1 (roadside tong). */
@@ -263,7 +269,8 @@ function outletTier(id){return clamp(outletLevel(id)-1,0,5);}
 function tierOf(s){return clamp(((s.outlets[s.currentOutlet]||{}).level||1)-1,0,5);}
 function bestOutletTier(s){return Math.max(0,...Object.values(s.outlets).map(o=>clamp((o.level||1)-1,0,5)));}
 function tierSign(id){const r=ALL_PLACES.find(x=>x.id===(id||S.currentOutlet))||REGIONS[0];
- return r.name+' • '+TIERS[outletTier(r.id)].sign;}
+ const owner=ownerName();
+ return r.name+' • '+TIERS[outletTier(r.id)].sign+(owner?' • মালিক: '+owner:'');}
 function seats(id){return 3+outletUpgrades(id).seat+(outletLevel(id)>=3?1:0);}
 let dayMode='festival',dayWeather='sunny';
 function modeDef(){return DAY_MODES[dayMode]||DAY_MODES.festival;}
@@ -339,7 +346,7 @@ function renderHeader(){
  $('#stars').textContent=BN(S.stars);
  $('#dayLabel').textContent='দিন '+BN(S.day);
  const tier=tierOf(S);
- $('#shopTierLabel').textContent=TIERS[tier].name+' • Lv.'+BN(outletLevel())+(S.prestige?' 👑×'+BN(S.prestige):'');
+ $('#shopTierLabel').textContent=TIERS[tier].name+' • Lv.'+BN(outletLevel())+(ownerName()?' • মালিক: '+ownerName():'')+(S.prestige?' 👑×'+BN(S.prestige):'');
  $('#outletName').textContent=region().name+' আউটলেট Lv.'+BN(outletLevel());
  $('#targetLabel').textContent='লক্ষ্য ৳'+BN(dayTarget());
  $('#earnLabel').textContent='আয় ৳'+BN(Math.floor(dayEarned));
@@ -347,6 +354,7 @@ function renderHeader(){
  $('#comboLabel').textContent=feverTime>0?'🔥🔥 ফিভার ×২! ('+BN(Math.ceil(feverTime))+')'
   :combo>=2?'🔥 কম্বো ×'+BN(combo):'';
  updateFunBar();
+ const ow=$('#ownerLine');if(ow)ow.textContent=ownerName()?'👑 মালিক: '+ownerName():'👑 মালিকের নাম বসান — ড্যাশবোর্ড থেকে';
  const cd=$('#chaDayLine');
  if(cd){const m=chaOfDay();cd.innerHTML='🌟 আজকের স্পেশাল: <b>'+m.name+'</b> — দাম +৫০%, চাহিদাও বেশি!';}
  $('#earnProgress').style.width=clamp(dayEarned/dayTarget()*100,0,100)+'%';

@@ -645,3 +645,15 @@ body.fever #comboLabel{animation:funPulse .5s ease infinite}
 .bubble3d{border:1.5px solid rgba(11,61,46,.22);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 .bubble3d .bOrder{font-size:20px}
 .bubble3d .bStory{font-size:10.5px}
+
+
+/* ===== v18 owner name ===== */
+#ownerLine{display:flex;align-items:center;gap:6px;background:#e9f4ec;border:1.5px solid #bfe3d2;color:#0b5c46;
+ font-size:12px;font-weight:800;border-radius:10px;padding:5px 9px;margin:0 0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ownerCard{align-items:flex-start}
+.ownerEdit{display:flex;gap:7px;margin:8px 0 4px}
+.ownerEdit input{flex:1;min-width:0;min-height:42px;border:1.5px solid #cfe3d8;border-radius:12px;
+ padding:8px 11px;font:inherit;font-size:14px;font-weight:700;color:#12352a;background:#fffdf6;outline:none}
+.ownerEdit input:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(245,166,35,.25)}
+.ownerEdit .buyBtn{flex:none;min-height:42px;padding:8px 13px;white-space:nowrap}
+@media (max-width:380px){.ownerEdit{flex-direction:column}.ownerEdit .buyBtn{width:100%}}

@@ -616,9 +616,15 @@ function drawSign(text,tier){
     c.fillStyle='#fff6e5';
   }
   c.textAlign='center';c.textBaseline='middle';
-  let size=88;c.font='800 '+size+'px "Hind Siliguri","Baloo Da 2",sans-serif';
-  while(c.measureText(text).width>930&&size>40){size-=6;c.font='800 '+size+'px "Hind Siliguri","Baloo Da 2",sans-serif';}
-  c.fillText(text,512,100);c.shadowBlur=0;
+  const ownerMark=' • মালিক: ',oi=text.indexOf(ownerMark);
+  const mainLine=oi>=0?text.slice(0,oi):text,ownerLine=oi>=0?'মালিক: '+text.slice(oi+ownerMark.length):'';
+  let size=ownerLine?76:88;c.font='800 '+size+'px "Hind Siliguri","Baloo Da 2",sans-serif';
+  while(c.measureText(mainLine).width>930&&size>40){size-=6;c.font='800 '+size+'px "Hind Siliguri","Baloo Da 2",sans-serif';}
+  c.fillText(mainLine,512,ownerLine?72:100);
+  if(ownerLine){let os=52;c.font='800 '+os+'px "Hind Siliguri","Baloo Da 2",sans-serif';
+   while(c.measureText(ownerLine).width>900&&os>30){os-=4;c.font='800 '+os+'px "Hind Siliguri","Baloo Da 2",sans-serif';}
+   c.globalAlpha=.92;c.fillText(ownerLine,512,140);c.globalAlpha=1;}
+  c.shadowBlur=0;
   signTex.needsUpdate=true;
 }
 function posterMesh(text,bg,fg){

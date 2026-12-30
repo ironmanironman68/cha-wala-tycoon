@@ -253,6 +253,18 @@ function dashboardPanel(){
    ${stat('🏪','আউটলেট',BN(owned.length)+' / '+BN(totalPlaces()))}
    ${stat('💸','প্যাসিভ আয়','৳'+BN(passiveMin)+'/মিনিট','অন্য আউটলেট থেকে')}
   </div>
+  <h3 class="funH">👑 মালিকের নাম</h3>
+  <div class="card ownerCard"><div style="font-size:28px">👑</div><div class="grow">
+   <b>${ownerName()?'মালিক: '+escHtml(ownerName()):'মালিকের নাম বসানো হয়নি'}</b>
+   <small>নামটা দোকানের সাইনবোর্ড, শেয়ার কার্ড আর সাম্রাজ্যের কার্ডে দেখা যাবে।</small>
+   <div class="ownerEdit">
+    <input id="ownerNameInput" type="text" maxlength="24" autocomplete="name"
+     placeholder="যেমন: Ahmed Akash / আহমেদ আকাশ" value="${escHtml(ownerName())}"
+     aria-label="মালিকের নাম">
+    <button class="buyBtn" id="ownerSaveBtn">সেভ করুন</button>
+   </div>
+   <small class="dashNote">বাংলা বা English • সর্বোচ্চ ২৪ অক্ষর • খালি রাখলেও চলবে</small>
+  </div></div>
   <div class="card dashBest"><div style="font-size:28px">👑</div><div class="grow">
    <b>সেরা আউটলেট: ${best.name}</b>
    <small>${TIERS[outletTier(best.id)].icon} ${TIERS[outletTier(best.id)].name} Lv.${BN(outletLevel(best.id))}
@@ -306,6 +318,12 @@ function dashboardPanel(){
   S.graphics=b.dataset.gfx;save();
   if(window.Game3D&&Game3D.setQuality)Game3D.setQuality(S.graphics);
   toast('🎮 গ্রাফিক্স: '+(S.graphics==='high'?'High ✨':'Balanced ⚖️'));dashboardPanel();});
+ const ownerInput=$('#ownerNameInput'),ownerSave=$('#ownerSaveBtn');
+ const saveOwner=()=>{S.ownerName=cleanOwnerName(ownerInput?ownerInput.value:'');save();renderAll();
+  toast(S.ownerName?'👑 মালিক: '+S.ownerName:'👑 মালিকের নাম মুছে ফেলা হলো');
+  if(typeof sendHeartbeat==='function')sendHeartbeat();dashboardPanel();};
+ if(ownerSave)ownerSave.onclick=saveOwner;
+ if(ownerInput)ownerInput.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();saveOwner();}};
  go('#dashMarket',funPanel);go('#dashGoals',goalsPanel);
  go('#dashAch',achievementsPanel);go('#dashMap',mapPanel);
 }
@@ -315,6 +333,8 @@ document.querySelectorAll('#bottomNav button').forEach(b=>b.onclick=()=>{documen
 
 /* ---------- Start / help ---------- */
 $('#startBtn').onclick=showDayChoice;
+const ownerLineEl=$('#ownerLine');if(ownerLineEl){ownerLineEl.style.cursor='pointer';
+ ownerLineEl.title='মালিকের নাম বসাতে ড্যাশবোর্ড খুলুন';ownerLineEl.onclick=()=>dashboardPanel();}
 $('#howBtn').onclick=()=>showModal(`<div style="font-size:28px">🍵</div><h2>কীভাবে খেলবেন?</h2>
  <p style="text-align:left;line-height:1.55">
  ১️⃣ কাস্টমারের মাথার উপরে অর্ডার দেখুন।<br>
@@ -327,7 +347,7 @@ $('#howBtn').onclick=()=>showModal(`<div style="font-size:28px">🍵</div><h2>�
  ৮️⃣ 🔥 কম্বো আর পারফেক্ট সার্ভে <b>ফিভার মোড</b> — ১২ সেকেন্ড আয় ×২!<br>
  ৯️⃣ 📱 <b>ডেলিভারি:</b> ফোনের অর্ডার ক্রম অনুযায়ী প্যাক করুন।<br>
  🔟 📦 চায়ের <b>স্টক</b> (দুধ/চিনি/পাতা) খেয়াল রাখুন, 🧪 দুটি আইটেম মিলিয়ে <b>স্পেশাল রেসিপি</b> বানান, ⭐ নিয়মিত কাস্টমারদের লেভেল বাড়ান!<br>
- ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!<br>📊 <b>ড্যাশবোর্ডে</b> পুরো সাম্রাজ্যের হিসাব — আউটলেট, আয়ের চার্ট, স্টক, রেকর্ড!<br>🌍 <b>বিশ্বজয়:</b> বাংলাদেশের সব আউটলেট খুললেই 🇮🇳 ভারত খুলবে — তারপর প্রতিটা দেশের সব আউটলেট MAX (Lv.৬) হলেই পরের দেশ: নেপাল, শ্রীলঙ্কা, থাইল্যান্ড, মালয়েশিয়া, দুবাই, লন্ডন, নিউইয়র্ক! প্রতিটা জায়গার পেছনের দৃশ্যও আলাদা।<br>🎮 গ্রাফিক্স <b>High/Balanced</b> ড্যাশবোর্ড থেকে বদলানো যায়।<br>🌟 <b>আজকের স্পেশাল</b> আইটেমে দাম +৫০%, আর 📸 <b>কার্ড</b> বোতামে নিজের স্কোরের ছবি শেয়ার করুন!</p>
+ ১️⃣১️⃣ প্রতিদিন আবহাওয়া দেখে <b>ছাড় / প্রিমিয়াম / উৎসব</b> দিন বেছে নিন, দিন শেষে 🎡 লাকি স্পিন!<br>📊 <b>ড্যাশবোর্ডে</b> পুরো সাম্রাজ্যের হিসাব — আউটলেট, আয়ের চার্ট, স্টক, রেকর্ড!<br>🌍 <b>বিশ্বজয়:</b> বাংলাদেশের সব আউটলেট খুললেই 🇮🇳 ভারত খুলবে — তারপর প্রতিটা দেশের সব আউটলেট MAX (Lv.৬) হলেই পরের দেশ: নেপাল, শ্রীলঙ্কা, থাইল্যান্ড, মালয়েশিয়া, দুবাই, লন্ডন, নিউইয়র্ক! প্রতিটা জায়গার পেছনের দৃশ্যও আলাদা।<br>🎮 গ্রাফিক্স <b>High/Balanced</b> ড্যাশবোর্ড থেকে বদলানো যায়।<br>👑 <b>মালিকের নাম</b> ড্যাশবোর্ড থেকে বসান — সাইনবোর্ড আর শেয়ার কার্ডে আপনার নাম দেখা যাবে!<br>🌟 <b>আজকের স্পেশাল</b> আইটেমে দাম +৫০%, আর 📸 <b>কার্ড</b> বোতামে নিজের স্কোরের ছবি শেয়ার করুন!</p>
  <button class="bigBtn" onclick="document.querySelector('#modal').hidden=true;document.querySelector('#modalBackdrop').hidden=true">বুঝেছি!</button>`);
 /* ---------- 📸 Share score card (canvas image) ---------- */
 async function shareScoreCard(){
@@ -343,7 +363,7 @@ async function shareScoreCard(){
  c.font='700 54px "Hind Siliguri",sans-serif';c.fillStyle='#fff6e5';
  c.fillText(TIERS[tier].icon+' '+region().name+' • '+TIERS[tier].name+' Lv.'+BN(outletLevel()),540,290);
  c.font='600 44px "Hind Siliguri",sans-serif';c.fillStyle='#ffd98a';
- c.fillText('মামার টং থেকে প্রিমিয়াম ক্যাফে!',540,365);
+ c.fillText(ownerName()?'👑 মালিক: '+ownerName():'মামার টং থেকে প্রিমিয়াম ক্যাফে!',540,365);
  const rows=[['📅 দিন',BN(S.day)],['💰 টাকা','৳'+BN(Math.floor(S.taka))],
   ['⭐ তারা',BN(S.stars)],['🏪 আউটলেট',BN(Object.keys(S.outlets).length)+' / '+BN(totalPlaces())],
   ['🍵 মোট সার্ভ',BN(S.stats.served)+' জন'],['🔥 সেরা কম্বো','×'+BN(S.stats.bestCombo)],
@@ -362,7 +382,7 @@ async function shareScoreCard(){
  try{
   if(navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'চা-ওয়ালা টাইকুন',
-    text:'আমার চা সাম্রাজ্য! 🍵 দিন '+BN(S.day)+' • '+TIERS[tier].name});
+    text:(ownerName()?'👑 মালিক '+ownerName()+'-এর ':'আমার ')+'চা সাম্রাজ্য! 🍵 দিন '+BN(S.day)+' • '+TIERS[tier].name});
    toast('📸 শেয়ার হয়ে গেছে!');return;}
  }catch(e){if(e&&e.name==='AbortError')return;}
  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
@@ -385,6 +405,7 @@ function statsPlayerId(){
  return id;
 }
 function statsPlayerName(){
+ if(ownerName())return ownerName().slice(0,40);
  try{
   const q=new URLSearchParams(location.search);
   const fromUrl=q.get('player')||q.get('name')||q.get('username');
@@ -403,7 +424,7 @@ function sendHeartbeat(){
  const body={p_game:'cha-wala-tycoon',p_player_id:statsPlayerId(),
   p_player_name:statsPlayerName(),p_day:S.day,p_taka:Math.floor(S.taka),
   p_outlets:Object.keys(S.outlets||{}).length,p_prestige:S.prestige,
-  p_served:S.stats.served};
+  p_served:S.stats.served,p_play_seconds:Math.floor(S.stats.playSeconds||0)};
  fetch(STATS_URL,{method:'POST',keepalive:true,
   headers:{'Content-Type':'application/json',apikey:STATS_KEY,
    Authorization:'Bearer '+STATS_KEY},
@@ -412,6 +433,10 @@ function sendHeartbeat(){
   .catch(()=>{statsPending=true;})
   .finally(()=>{statsSending=false;});
 }
+/* Cumulative playing time: 1s tick, visible tab only, saved periodically */
+let playTickCount=0;
+setInterval(()=>{if(document.hidden)return;S.stats.playSeconds=(S.stats.playSeconds||0)+1;if(++playTickCount>=15){playTickCount=0;save();}},1000);
+window.addEventListener('pagehide',()=>save());
 sendHeartbeat();
 setInterval(()=>{if(!document.hidden||statsPending)sendHeartbeat();},45000);
 window.addEventListener('online',()=>{if(statsPending)sendHeartbeat();});
